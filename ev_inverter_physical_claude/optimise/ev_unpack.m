@@ -1,0 +1,56 @@
+function p = ev_unpack(v)
+%EV_UNPACK  Parameter vector -> struct (code-generation friendly).
+%   Order must match ev_param_names.m.
+%#codegen
+p.dt = v(1);
+p.Nhalf = v(2);
+p.fsw = v(3);
+p.modid = v(4);
+p.ndead = v(5);
+p.dtc = v(6);
+p.we = v(7);
+p.t_step = v(8);
+p.id1 = v(9);
+p.iq1 = v(10);
+p.id2 = v(11);
+p.iq2 = v(12);
+p.Kpd = v(13);
+p.Kpq = v(14);
+p.Kid = v(15);
+p.Kiq = v(16);
+p.umax = v(17);
+p.Rs = v(18);
+p.Ld = v(19);
+p.Lq = v(20);
+p.psi = v(21);
+p.pp = v(22);
+p.Voc = v(23);
+p.Rdc = v(24);
+p.Ldc = v(25);
+p.Cdc = v(26);
+p.Resr = v(27);
+p.type = v(28);
+p.V0_25 = v(29);
+p.V0_H = v(30);
+p.r_25 = v(31);
+p.r_H = v(32);
+p.Vf_25 = v(33);
+p.Vf_H = v(34);
+p.rd_25 = v(35);
+p.rd_H = v(36);
+p.Eon_25 = v(37);
+p.Eon_H = v(38);
+p.Eoff_25 = v(39);
+p.Eoff_H = v(40);
+p.Err_25 = v(41);
+p.Err_H = v(42);
+p.Iref = v(43);
+p.Vref = v(44);
+p.ki_T = v(45);
+p.ki_D = v(46);
+p.kv_T = v(47);
+p.kv_D = v(48);
+p.Th = v(49);
+p.TjT = v(50);
+p.TjD = v(51);
+end

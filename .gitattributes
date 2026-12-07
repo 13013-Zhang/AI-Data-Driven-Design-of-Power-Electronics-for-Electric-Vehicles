@@ -1,0 +1,7 @@
+*.m    text eol=crlf
+*.md   text
+*.csv  text
+*.slx  binary
+*.mat  binary
+*.png  binary
+*.fig  binary
