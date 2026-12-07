@@ -14,8 +14,8 @@
 
 | 文件夹 | 内容 |
 |---|---|
-| `ev_inverter_R2026a_claude/` | **第一阶段。** 基础逆变器模型（IGBT 和 SiC，400 V 和 800 V 平台）：控制器、调制器、损耗和热模型、指标、参数研究、绘图。子文件夹 `ev_optimise_R2026a/` 是**第二阶段**代码（代理模型 + 优化）。 |
-| `ev_inverter_physical_claude/` | 用 Simscape / Simscape Electrical 元件搭建的**实物元件模型**，用于交叉检验基础模型（`evp_*.m`、`main_physical.m`）。还有假设敏感性分析脚本（`sens_*.m`）和 `optimise/` 子文件夹。 |
+| `ev_inverter_R2026a/` | **第一阶段。** 基础逆变器模型（IGBT 和 SiC，400 V 和 800 V 平台）：控制器、调制器、损耗和热模型、指标、参数研究、绘图。子文件夹 `ev_optimise_R2026a/` 是**第二阶段**代码（代理模型 + 优化）。 |
+| `ev_inverter_physical/` | 用 Simscape / Simscape Electrical 元件搭建的**实物元件模型**，用于交叉检验基础模型（`evp_*.m`、`main_physical.m`）。还有假设敏感性分析脚本（`sens_*.m`）和 `optimise/` 子文件夹。 |
 | `hardware/` | 计划中：24 V 缩比验证板（尚未开始）。 |
 
 结果文件夹（`results*/`、`reference_results*/`）一并提交，使报告中的图表可以追溯到数据。
@@ -48,11 +48,11 @@
 
 打开对应的 `main_*.m`，逐节运行（Ctrl+Enter）。
 
-1. **第一阶段基础模型：** `ev_inverter_R2026a_claude/` 中的 `main_run_all.m`。
+1. **第一阶段基础模型：** `ev_inverter_R2026a/` 中的 `main_run_all.m`。
 2. **第二阶段代理模型与优化：** `ev_optimise_R2026a/` 中的 `main_optimise.m`。
    - 先用 `ml_config(true)`（快速模式，输出在 `results_ml_quick/`）。它只用于查错，**不能用于报告结果**。
    - 再改成 `ml_config(false)` 做完整运行（480 个设计，每个设计 3 个工况，含热迭代，需要数小时），结果在 `results_ml/`。第 2 节可随时 Ctrl+C，重新运行会接着算。
-3. **实物元件模型：** `ev_inverter_physical_claude/` 中的 `main_physical.m`。第 1 节搭建模型，第 2 节跑一个工况并与基础模型对比。每个工况约 220–250 s（基础模型约 3 s）。
+3. **实物元件模型：** `ev_inverter_physical/` 中的 `main_physical.m`。第 1 节搭建模型，第 2 节跑一个工况并与基础模型对比。每个工况约 220–250 s（基础模型约 3 s）。
 
 数据集用拉丁超立方随机采样。MATLAB 和 Octave 的随机数序列不同，与参考数据对照时比较范围和趋势，不要逐个设计比较。
 
