@@ -14,8 +14,8 @@ Replace slow circuit simulation with surrogate models, then use them to search t
 
 | Folder | Contents |
 |---|---|
-| `ev_inverter_R2026a_claude/` | **Phase 1.** Baseline inverter model (IGBT and SiC, 400 V and 800 V platforms): controller, modulators, loss and thermal model, metrics, parameter studies, plotting. Sub-folder `ev_optimise_R2026a/` holds the **Phase 2** code (surrogates + optimisation). |
-| `ev_inverter_physical_claude/` | **Physical-component model** built from Simscape / Simscape Electrical parts, used to cross-check the baseline model (`evp_*.m`, `main_physical.m`). Also contains assumption-sensitivity scripts (`sens_*.m`) and an `optimise/` sub-folder. |
+| `ev_inverter_R2026a/` | **Phase 1.** Baseline inverter model (IGBT and SiC, 400 V and 800 V platforms): controller, modulators, loss and thermal model, metrics, parameter studies, plotting. Sub-folder `ev_optimise_R2026a/` holds the **Phase 2** code (surrogates + optimisation). |
+| `ev_inverter_physical/` | **Physical-component model** built from Simscape / Simscape Electrical parts, used to cross-check the baseline model (`evp_*.m`, `main_physical.m`). Also contains assumption-sensitivity scripts (`sens_*.m`) and an `optimise/` sub-folder. |
 | `hardware/` | Planned: 24 V scaled-down validation board (not started). |
 
 Result folders (`results*/`, `reference_results*/`) are included so that report figures and tables can be traced back to data.
@@ -48,11 +48,11 @@ The inductance is not a design variable: motor inductance is a motor parameter, 
 
 Open the relevant `main_*.m` script and run it section by section (Ctrl+Enter).
 
-1. **Phase 1 baseline:** `main_run_all.m` in `ev_inverter_R2026a_claude/`.
+1. **Phase 1 baseline:** `main_run_all.m` in `ev_inverter_R2026a/`.
 2. **Phase 2 surrogates and optimisation:** `main_optimise.m` in `ev_optimise_R2026a/`.
    - Start with `ml_config(true)` (quick mode, output in `results_ml_quick/`). This is for error checking only and **must not be used for reported results**.
    - Then switch to `ml_config(false)` for the full run (480 designs, 3 operating points each, thermal iterations; several hours). Output goes to `results_ml/`. Section 2 can be interrupted with Ctrl+C and resumed.
-3. **Physical-component model:** `main_physical.m` in `ev_inverter_physical_claude/`. Section 1 builds the models, section 2 runs one operating point and compares with the baseline. About 220–250 s per operating point (baseline: about 3 s).
+3. **Physical-component model:** `main_physical.m` in `ev_inverter_physical/`. Section 1 builds the models, section 2 runs one operating point and compares with the baseline. About 220–250 s per operating point (baseline: about 3 s).
 
 Dataset generation uses random sampling (Latin hypercube). MATLAB and Octave random sequences differ, so compare against reference data by range and trend rather than design by design.
 
