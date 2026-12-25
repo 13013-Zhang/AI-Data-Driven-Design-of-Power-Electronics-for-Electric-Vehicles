@@ -117,10 +117,13 @@ SiC designs are more efficient than Si IGBT designs in all 20 cases tested. Si I
 | Efficiency at 420 V against a [published measured map](https://doi.org/10.3390/en15197025) | Within 0.72 percentage points at 21 points read from the chart |
 | IGBT loss method at 700 V against [published measurements](https://doi.org/10.1109/TTE.2023.3300669) | Within about 8% when the paper's device data are used |
 | SiC loss at low current | Was too low, so a loss term estimated from datasheet capacitance was added and the affected results were rerun. SiC efficiency falls by 0.05 points on average and by up to 2.08 points at low power ([figure](EV_Inverter_Sim/results/figures/10_low_current_loss_effect.png)). |
-| 800 V drive-cycle loss against [published measurements](https://doi.org/10.3390/wevj14040112) | Still too low: about 73–80% of the measured value for IGBT and 54–66% for SiC, calculated before the low-current term was added |
+| 800 V drive-cycle loss against [published measurements](https://doi.org/10.3390/wevj14040112) | Still too low: 70–78% of the measured value for IGBT and 67–76% for SiC, against the lowest-loss SiC generation tested. The added term raised SiC from 51–63%. The cause of the remaining gap is not fully known. |
+| SiC loss at medium current and 700 V | Too high: about 10–60% above the [measured values](https://doi.org/10.1109/TTE.2023.3300669) from 50 to 150 A, even with the paper's device data |
 | Junction temperature and THD | **Not validated**: no comparable measurements found |
 
-The published tests used different modules and motors, and most values were read from charts. Most model values in this comparison predate the low-current loss term. Details are in the [comparison notes (Chinese)](EV_Inverter_Sim/literature_check/文献对比说明.md).
+The published tests used different modules and motors, and many values were read from charts. All model values above come from the updated model, recalculated with a Python version of Model A that stays within 4.1% of the Simulink loss in 56 cases. This comparison supports parts of the loss model only; it does not validate the whole model. Details are in the [comparison notes (Chinese)](EV_Inverter_Sim/literature_check/文献对比说明.md).
+
+![Model compared with published measurements](EV_Inverter_Sim/literature_check/comparison.png)
 
 ![Model A compared with Model B](EV_Inverter_Sim/results/figures/04_modelA_vs_modelB.png)
 

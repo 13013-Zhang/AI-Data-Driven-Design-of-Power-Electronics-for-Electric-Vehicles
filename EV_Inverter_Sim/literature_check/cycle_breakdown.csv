@@ -1,0 +1,5 @@
+vehicle,device,measured_kWh,before_E0,after_E0,plus_standstill_switching,plus_30pct_current,share_of_measured_before,share_of_measured_after,gap_closed
+Nissan Leaf,igbt1200,0.287,0.2009,0.2009,0.2009,0.257,0.6999,0.6999,0.0
+Nissan Leaf,sic1200,0.115,0.0582,0.0765,0.0836,0.1016,0.5061,0.6652,0.3221
+BMW i4,igbt1200,0.341,0.2669,0.2669,0.2669,0.3419,0.7826,0.7826,0.0
+BMW i4,sic1200,0.129,0.0818,0.0981,0.1052,0.1322,0.6342,0.7602,0.3443
