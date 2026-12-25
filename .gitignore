@@ -1,21 +1,20 @@
-# Simulink 编译缓存，每次打开模型都会重新生成
+# Simulink cache
 slprj/
 *.slxc
 *.autosave
 *.asv
 
-# MATLAB 编译产物
+# MATLAB build products
 *.mex*
 codegen/
 *_grt_rtw/
 
-# 代码压缩包副本（源文件已在文件夹里）
-ev_inverter.zip
+# Automatic backups
+EV_Inverter_Sim/models/backup/
+EV_Inverter_Sim/results/backup_1426/
 
-# 快速测试结果，不进报告
-results_ml_quick/
-
-# 系统和 Office 临时文件
+# Python, system and Office temporary files
+__pycache__/
 .DS_Store
 Thumbs.db
 ~$*

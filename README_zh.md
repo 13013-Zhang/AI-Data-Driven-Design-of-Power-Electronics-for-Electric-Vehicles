@@ -1,110 +1,220 @@
-# 面向电动汽车的电力电子 AI 数据驱动设计
+<h1 align="center">面向电动汽车的电力电子 AI 数据驱动设计</h1>
 
-[English](README.md) | **中文**
+<p align="center">
+  仿真电动汽车牵引逆变器，用 3000 个设计点训练 AI，再寻找效率、体积和成本之间更好的取舍。
+</p>
 
-基于 MATLAB/Simulink 的电动汽车牵引逆变器设计框架：用机器学习代理模型加多目标优化，替代耗时的电路仿真。华威大学 ES327 个人项目。
+<p align="center">
+  <img alt="MATLAB R2026a" src="https://img.shields.io/badge/MATLAB-R2026a-0076A8">
+  <img alt="Simulink 和 Simscape" src="https://img.shields.io/badge/Simulink-Simscape_Electrical-E16737">
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/Licence-MIT-2EA44F"></a>
+  <img alt="状态：进行中" src="https://img.shields.io/badge/Status-work_in_progress-F2B600">
+</p>
 
-> **状态：** 进行中。下面的结果来自作者自己的仿真运行。若干建模假设（冷却热阻模型、元件价格、工况权重、约束限值）还需要和导师确认。数字没有经过实验验证。
+<p align="center"><a href="README.md">English</a> | <b>中文</b></p>
 
-## 目标
+<p align="center">
+  <a href="#项目简介">项目简介</a> ·
+  <a href="#主要结果">主要结果</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#复现完整流程">复现流程</a> ·
+  <a href="#文件夹结构">文件夹结构</a> ·
+  <a href="#局限">局限</a>
+</p>
 
-用代理模型替代慢速电路仿真，在三相两电平牵引逆变器的**效率、体积、成本**之间做权衡搜索，并和直接仿真得到的设计做对比。
+![优化得到的最佳设计](EV_Inverter_Sim/results/figures/09_best_designs_v2.png)
 
-## 仓库结构
+<p align="center"><sub>用 GPR 搜索得到的最佳设计。图中的效率是 AI 预测值，其中一部分已重新仿真核对，结果见下文。</sub></p>
 
-| 文件夹 | 内容 |
+## 项目简介
+
+牵引逆变器把电池的直流电变成驱动电机的三相交流电。选择功率器件、开关频率和电容时，要同时考虑效率、体积和成本，而每个方案通常都要单独仿真。
+
+本项目先用仿真数据训练机器学习模型，再用它快速搜索成千上万个设计，最后把选出的部分设计重新仿真核对。这是华威大学 ES327 个人项目。
+
+```mermaid
+flowchart LR
+    A["器件手册<br/>和假设"] --> B["模型 A<br/>快速 Simulink 模型"]
+    B --> C["数据集<br/>3000 个设计"]
+    C --> D["预测模型<br/>ANN 和 GPR"]
+    D --> E["NSGA-II<br/>多目标优化"]
+    E --> F["选出的设计<br/>重新仿真"]
+    F --> G["模型 B 核对<br/>Simscape 电路"]
+```
+
+### 主要内容
+
+- **两个逆变器模型：** 模型 A 是快速的 Simulink 数学模型；模型 B 是 Simscape Electrical 电路，用来核对模型 A。
+- **6 种主要功率器件：** 覆盖 400、800 和 1000 V 平台，参数来自公开手册。
+- **5 种调制方式：** 六步方波、SPWM、THIPWM、SVPWM 和 DPWM。
+- **2 种负载：** 采用磁场定向控制（FOC）的永磁电机，或 RL 负载。
+- **数据可追溯：** 代码中注明器件参数是手册表格值、曲线读数还是假设。
+
+## 主要结果
+
+> [!NOTE]
+> 所有结果都来自仿真，还没有经过实物验证。
+
+### 预测精度
+
+447 个没有参加训练的设计点，平均绝对误差：
+
+| 预测量 | ANN | GPR |
+|---|---:|---:|
+| 效率（百分点） | 0.056 | **0.047** |
+| 开关管结温（°C） | 0.37 | **0.36** |
+| 电流谐波 THD（百分点） | 0.23 | **0.14** |
+| 电容纹波电流（A） | **1.22** | 1.79 |
+
+![预测精度](EV_Inverter_Sim/results/figures/06_ai_accuracy.png)
+
+### 经过仿真核对的设计
+
+保持原电机电感时，下表列出每种器件重新仿真过的 GPR 设计中效率最高的一个：
+
+| 平台 | 器件 | 调制方式 | 开关频率 | 加权效率 | 逆变器体积 | 逆变器成本 |
+|---|---|---|---:|---:|---:|---:|
+| 400 V | Si IGBT | SVPWM | 14.5 kHz | 97.10% | 4.93 L | $957 |
+| 400 V | SiC MOSFET | DPWM | 17.2 kHz | 99.04% | 3.89 L | $1,059 |
+| 800 V | Si IGBT | SVPWM | 14.5 kHz | 96.73% | 3.55 L | $967 |
+| 800 V | SiC MOSFET | DPWM | 17.2 kHz | 99.24% | 3.55 L | $1,131 |
+
+重新仿真的 39 个 GPR 设计全部满足限制，16 个 ANN 设计中有 12 个满足。这里合计了两种电压上升时间限值：0.1 µs（28 个 GPR、8 个 ANN）和放宽后的 0.05 µs（11 个 GPR、8 个 ANN）。成本大多按零售价估算，只适合相互比较。
+
+### 两个模型是否一致
+
+在 35 个测试工况中，模型 A 和 B 的效率相差不超过约 0.03 个百分点，结温相差不超过 0.4 °C。两者共用控制器和损耗数据，所以这只能说明模型实现正确，不能证明与实物一致。
+
+![模型 A 和模型 B 对比](EV_Inverter_Sim/results/figures/04_modelA_vs_modelB.png)
+
+### AI 搜索与直接仿真对比
+
+**待更新。** 直接仿真搜索正在补跑更多随机起点，因此这里暂不下结论。
+
+## 快速开始
+
+### 需要的软件
+
+| 软件 | 用途 |
 |---|---|
-| `ev_inverter_R2026a/` | **第一阶段。** 基础逆变器模型（IGBT 和 SiC，400 V 和 800 V 平台）：控制器、调制器、损耗和热模型、指标、参数研究、绘图。子文件夹 `ev_optimise_R2026a/` 是**第二阶段**代码（代理模型 + 优化）。 |
-| `ev_inverter_physical/` | 用 Simscape / Simscape Electrical 元件搭建的**实物元件模型**，用于交叉检验基础模型（`evp_*.m`、`main_physical.m`）。还有假设敏感性分析脚本（`sens_*.m`）和 `optimise/` 子文件夹。 |
-| `hardware/` | 计划中：24 V 缩比验证板（尚未开始）。 |
+| MATLAB R2026a 和 Simulink | 全部功能 |
+| Simscape 和 Simscape Electrical | 模型 B |
+| Statistics and Machine Learning Toolbox | 设计点抽样、预测模型和优化 |
+| Parallel Computing Toolbox | 直接仿真优化和设计核对 |
+| Python（pandas、NumPy、Matplotlib） | 重画部分图片 |
 
-结果文件夹（`results*/`、`reference_results*/`）一并提交，使报告中的图表可以追溯到数据。
+### 1. 下载
 
-## 方法概述
+```bash
+git clone --depth 1 https://github.com/13013-Zhang/AI-Data-Driven-Design-of-Power-Electronics-for-Electric-Vehicles.git
+```
 
-**设计变量：** 开关频率（IGBT 5–20 kHz，SiC 5–40 kHz）、并联直流母线电容数 N、冷却热阻 R_hs（9–40 K/kW，后续研究中扩展）、PWM 方式（8 种）、器件类型（IGBT 或 SiC）。
+`--depth 1` 表示不下载旧的历史版本。也可以在 GitHub 页面点 **Code > Download ZIP**。
 
-**工况（权重）：** 2000 rpm / 60 Nm (0.4)、5000 rpm / 60 Nm (0.4)、4000 rpm / 180 Nm (0.2)。权重是假设值，不是认证循环。
+### 2. 打开模型
 
-**目标（最小化）：** 100 − 加权效率、体积、元件成本。
+在 MATLAB 中进入下载好的文件夹，运行：
 
-**约束：** 结温裕量、母线纹波（≤ 5 % Vdc）、电容电流、转矩误差（≤ 2 %）、峰值工况电流 THD（≤ 5 %）。
+```matlab
+cd EV_Inverter_Sim
+ev_open('A')        % 800 V SiC 逆变器，SVPWM，电机负载
+```
 
-**代理模型：** 高斯过程回归（2 种核）和神经网络（3 种结构 × 2 个正则系数），每个平台、工况、输出量单独用 5 折交叉验证选择；15 % 的设计留作测试。
+在 Simulink 中点 **Run**，再双击 Scope 查看电流、电压和转矩。
 
-**优化：** `gamultiobj`（MATLAB 的精英遗传算法，NSGA-II 的变体），每个（器件，PWM）组合单独运行后合并。每个平台从 Pareto 集中选 24 个设计，用原模型重新仿真；再与直接仿真数据集中的可行非支配解比较超体积和支配关系。
+### 3. 计算一个工况
 
-电感不作为设计变量：电机电感是电机参数；直流电缆电感影响很小，且没有可靠的体积/成本数据。
+```matlab
+ev_setup
+C = ev_case('Vdc',800, 'dev','sic1200', 'mod','SVPWM', 'fsw',20e3);
+R = ev_run(C,'A')   % 效率、损耗、THD 和结温
+```
 
-## 环境要求
+把 `'A'` 改成 `'B'` 就使用 Simscape 电路模型，但会慢很多。
 
-- MATLAB R2026a
-- Simulink
-- Statistics and Machine Learning Toolbox（代理模型）
-- Global Optimization Toolbox（`gamultiobj`）
-- Simscape 和 Simscape Electrical（仅实物元件模型需要）
+## 复现完整流程
 
-## 运行方法
+仓库已经包含数据集和训练好的模型，可以从任意一步开始。先运行 `ev_setup`。
 
-打开对应的 `main_*.m`，逐节运行（Ctrl+Enter）。
-
-1. **第一阶段基础模型：** `ev_inverter_R2026a/` 中的 `main_run_all.m`。
-2. **第二阶段代理模型与优化：** `ev_optimise_R2026a/` 中的 `main_optimise.m`。
-   - 先用 `ml_config(true)`（快速模式，输出在 `results_ml_quick/`）。它只用于查错，**不能用于报告结果**。
-   - 再改成 `ml_config(false)` 做完整运行（480 个设计，每个设计 3 个工况，含热迭代，需要数小时），结果在 `results_ml/`。第 2 节可随时 Ctrl+C，重新运行会接着算。
-3. **实物元件模型：** `ev_inverter_physical/` 中的 `main_physical.m`。第 1 节搭建模型，第 2 节跑一个工况并与基础模型对比。每个工况约 220–250 s（基础模型约 3 s）。
-
-数据集用拉丁超立方随机采样。MATLAB 和 Octave 的随机数序列不同，与参考数据对照时比较范围和趋势，不要逐个设计比较。
-
-## 目前的结果
-
-代理模型与优化运行，安全裕量 k = 1 × CV RMSE：
-
-| | 400 V | 800 V |
+| 步骤 | 命令 | 输出 |
 |---|---|---|
-| 仿真设计数 / 可行数 | 240 / 114 | 240 / 151 |
-| 复核的 Pareto 设计中可行 | 19 / 24（5 个 THD 超限，最大 5.026 %，限值 5 %） | 24 / 24 |
-| 平均效率误差（百分点） | 0.0024 | 0.0032 |
-| 结温误差 平均 / 最大 (K) | 0.22 / 0.69 | 0.35 / 1.07 |
-| 超体积：直接仿真 / 代理模型 | 0.397 / 0.509 | 0.460 / 0.566 |
-| 工作流耗时，重复运行 (h) | 0.94 | 1.0 |
+| 1. 生成数据 | 在两个 MATLAB 窗口分别运行 `ev_dataset(1,2)` 和 `ev_dataset(2,2)`，再运行 `ev_dataset_merge` | `results/dataset_all.csv` |
+| 2. 训练 | `ev_ml_train('ANN')` 和 `ev_ml_train('GPR')` | `results/ml/` |
+| 3. 检查精度 | `ev_ml_report` | `results/ml/ml_errors.csv` |
+| 4. 优化 | `ev_nsga2('GPR',200,100,1,[],2)` | `results/opt/front_GPR_s1_v2.csv` |
+| 5. 抽查核对 | `ev_opt_verify({'GPR_s1_v2_sample'},2,'my_check.csv')` | `results/opt/my_check.csv` |
 
-- k = 2 时，两个平台复核的 24 个设计全部可行。该裕量是在看到 k = 1 的超限结果之后选的，报告中需要如实说明。
-- 相同设置的第二次完整运行，数据、代理模型误差、Pareto 集和复核文件完全一致，只有耗时不同。
-- 实物元件模型在 13 个代表性工况上与基础模型一致（效率差在 0.002 个百分点以内）。这只说明两个实现互相吻合，**不是**实验验证。完整的 170 工况尚未运行。
-- 单因素敏感性测试（每个平台 21 个场景）显示：每次运行中成本最低的都是 IGBT、效率最高的都是 SiC；开关频率主要由 THD 和纹波限值决定。
-- 放宽冷却热阻范围后，复核得到的最小体积下降（400 V：1007 → 861 cm³；800 V：806 → 659 cm³）。新的上下界仍然起作用，说明范围本身还在限制结果。
+第 1、2 步会跳过已经保存的内容。想从头重做，请先把原来的分段数据或训练好的模型移到别处。第 3、4 步会覆盖表中的结果文件。在作者的电脑上，生成数据约 57 分钟，训练 GPR 约 64 分钟。
 
-## 已知局限
+## 设计问题
 
-- 冷却模型把一个共用热阻 R_hs 加到所有开关上，是简化，偏保守。液冷板体积和价格拟合只有 4 个数据点（体积 R² 0.73，价格 R² 0.55）。
-- 价格是 2026 年 11 月 27 日的单件分销价，不含税和关税，不代表车规批量价。部分模块已停产或为最后订购。
-- 未计入模块体积、母线排、驱动板和外壳。
-- 电容额定电流按 70 °C、10 kHz 取值，没有做频率和温度修正。
-- Simscape 模型使用理想开关，开关能量仍取自数据手册。
+| 部分 | 定义 |
+|---|---|
+| **目标** | 加权效率更高、体积更小、成本更低 |
+| **可选项** | 器件、调制方式、开关频率、母线电容个数、开通和关断门极电阻、电机电感 |
+| **限制** | 结温、电容电流、THD ≤ 5%、母线波动 ≤ 10%、电压上升时间 ≥ 0.1 µs |
+| **效率权重** | 1500 rpm（0.2）、4000 rpm（0.4）、8000 rpm（0.4），转矩均为 60 Nm |
+| **只检查限制的工况** | 4000 rpm、320 Nm；11000 rpm、120 Nm |
 
-## 硬件（计划中）
+六步方波参加了仿真，但不能用于低速工况，所以没有参加优化。增大电机电感会另外计入成本和体积。
 
-计划做一块 24 V 三相缩比板，用实测与模型对比。本仓库中的设计工作尚未开始。
+## 文件夹结构
+
+```text
+.
+├── README.md, README_zh.md     项目介绍
+├── LICENSE                     许可证
+└── EV_Inverter_Sim/
+    ├── models/                 6 个可直接打开的 Simulink 模型
+    ├── config/                 器件、电机、成本和工况数据
+    ├── blocks/                 控制和调制代码
+    ├── build/                  自动生成模型的脚本
+    ├── run/                    仿真、扫描、数据集和画图
+    ├── ml/                     ANN 和 GPR 的训练与测试
+    ├── opt/                    NSGA-II 优化与核对
+    ├── results/                数据、训练好的模型和图
+    └── README.md               详细技术说明
+```
+
+## 局限
+
+- 电机是代表性参数，不是量产电机，没有考虑磁饱和和铁耗。
+- 开关瞬态是理想的，没有计算电磁干扰，关断过电压只是估算。
+- 元件价格大多是公开零售价，不是车规批量价，因此 1000 V SiC 的成本严重偏高。
+- 工况权重、THD 限值和母线波动限值都是假设，不是认证工况或标准。
+
+## 进度
+
+- [x] 搭建并互相核对两个逆变器模型
+- [x] 生成 3000 个设计点的数据集
+- [x] 训练并测试 ANN 和 GPR 模型
+- [x] 完成优化，并重新仿真部分设计
+- [ ] 完成与直接仿真优化的对比
+- [ ] 低压硬件验证（计划中）
 
 ## AI 的使用
 
-AI 既是项目的方法（机器学习代理模型），也用于辅助代码开发、文档和写作。所有建模决策、结果和结论均由作者审核并对其负责。
+AI 是本项目方法的一部分，也用于辅助代码开发、文档和写作。所有建模决策、结果和结论均由作者审核并对其负责。
 
 ## 致谢
 
 - Dr Tianhua Xu，华威大学（学术导师）
 - Dr Kai Shi，TAE Power Solutions UK（企业导师）
-- TAE Power Solutions UK，项目合作方。本仓库不包含任何 TAE 的专有数据。
 
-## 许可证
-
-以 [MIT 许可证](LICENSE) 发布。运行模型需要你自己持有 MATLAB、Simulink 及上述工具箱的授权。
-
-模型中的元件参数和价格来自公开的厂商数据手册和分销商页面（访问日期 2026-11-27），可能已过时。
+本仓库不包含任何 TAE 的专有数据。
 
 ## 引用
 
-如使用本工作，请引用：
+```bibtex
+@misc{zhang2026evinverter,
+  author = {Zhang, Boyu},
+  title  = {AI Data-Driven Design of Power Electronics for Electric Vehicles},
+  year   = {2026},
+  note   = {MATLAB/Simulink code, University of Warwick},
+  url    = {https://github.com/13013-Zhang/AI-Data-Driven-Design-of-Power-Electronics-for-Electric-Vehicles}
+}
+```
 
-Zhang, B. (2026) *AI Data-Driven Design of Power Electronics for Electric Vehicles*. MATLAB/Simulink code, University of Warwick. 地址：https://github.com/13013-Zhang/AI-Data-Driven-Design-of-Power-Electronics-for-Electric-Vehicles
+## 许可证
+
+代码以 [MIT 许可证](LICENSE) 发布。MATLAB、Simulink 和工具箱需要各自的授权。
