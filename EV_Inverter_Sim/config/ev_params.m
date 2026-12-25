@@ -23,6 +23,7 @@ gOn =(1-D.kRgOn) +D.kRgOn *(C.RgOn +D.RgInt)/(D.RgOn +D.RgInt);
 gOff=(1-D.kRgOff)+D.kRgOff*(C.RgOff+D.RgInt)/(D.RgOff+D.RgInt);
 P.Ig=linspace(0,D.Ig(end)*np,25);
 P.Eon =np*ti(D.Eon, Tj(1))*gOn *interp1(D.Ig*np,D.sOn, P.Ig,'pchip');
+P.Eon=P.Eon+np*D.E0*max(0,1-P.Ig/(D.Ig(2)*np));     % SiC 小电流时的电容开关损耗
 P.Eoff=np*ti(D.Eoff,Tj(1))*gOff*interp1(D.Ig*np,D.sOff,P.Ig,'pchip');
 P.Erec=np*ti(D.Erec,Tj(2))*(P.Ig/(D.Iref*np)).^D.kErecI;
 P.Vref=D.Vref; P.kv=D.kv; P.kvrec=D.kvrec;

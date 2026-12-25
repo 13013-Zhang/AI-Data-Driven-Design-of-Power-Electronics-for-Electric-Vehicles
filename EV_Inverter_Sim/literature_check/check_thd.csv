@@ -1,0 +1,8 @@
+﻿case,fsw_kHz,measured_THD_pct,calc_1,calc_2,calc_3
+project motor 400 V 4000 rpm 150 Nm,10,,3.51,2.5,1.48
+project motor 800 V 4000 rpm 150 Nm,10,,3.51,2.5,1.48
+project motor 800 V 10000 rpm 100 Nm,10,,3.48,2.48,1.47
+slotless PMSM 58 V 1000 rpm,25,13.99,19.96,22.46,25.08
+slotless PMSM 58 V 1000 rpm,50,10.83,9.12,10.5,11.76
+slotless PMSM 58 V 1000 rpm,99,7.26,4.62,5.51,6.17
+servo PMSM 310 V 800 rpm 4 A,10,2.27-2.79,6.11,6.63,7.14

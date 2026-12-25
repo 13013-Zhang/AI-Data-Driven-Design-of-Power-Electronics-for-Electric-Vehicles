@@ -118,4 +118,6 @@ otherwise
     error('未知器件 %s，可选：%s',name,strjoin(names,', '));
 end
 D.isMos = strcmp(D.type,'MOSFET');
+s=ev_scenario; D.Tf=D.Tf+s.dTf; D.RthT=D.RthT*s.kRth; D.RthD=D.RthD*s.kRth; D.Eon=D.Eon*s.kSw; D.Eoff=D.Eoff*s.kSw; D.Erec=D.Erec*s.kSw;
+D.E0=0; D.E0b=0; [k,j]=ismember(name,{'sic750','sic1200','sic1700'}); if k, e=[2*1.71e-9*470^2 2*1.86e-9*600^2 2*1.5e-9*sqrt(1200/900)*900^2]; D.E0b=e(j); D.E0=s.kE0*e(j); end   % 0 A 时的开通能量 (J)，由手册 Coss 估算，见 literature_check
 end

@@ -3,7 +3,7 @@ function S = ev_nsga2(kind,nPop,nGen,seed,Lfix,ver)
 %  S = ev_nsga2('GPR',200,100,1)    kind='ANN' / 'GPR' / 'SIM'（直接反复仿真，很慢）
 % 每一代都保存进度，另开一个 MATLAB 运行 ev_opt_progress 可实时查看。
 if nargin<4, seed=1; end, if nargin<5, Lfix=[]; end, if nargin<6, ver=1; end          % Lfix=1：电机电感固定为原值，不参加优化
-Q=ev_opt_problem(ver); Q.Lfix=Lfix; rng(seed); tag=sprintf('%s_s%d',kind,seed); if ~isempty(Lfix), tag=[tag '_Lfix']; end, if ver>1, tag=sprintf('%s_v%d',tag,ver); end, r=fullfile(ev_setup,'results','opt'); H=[]; t0=tic;
+if isstruct(ver), Q=ver; ver=Q.ver; else, Q=ev_opt_problem(ver); end, Q.Lfix=Lfix; rng(seed); tag=sprintf('%s_s%d',kind,seed); if ~isempty(Lfix), tag=[tag '_Lfix']; end, if ver>1, tag=sprintf('%s_v%d',tag,ver); end, if isfield(Q,'tag'), tag=[kind '_' Q.tag]; end, r=fullfile(ev_setup,'results','opt'); H=[]; t0=tic;
 x=lhsdesign(nPop,7); [F,G,R]=ev_opt_eval(ev_opt_decode(x,Q),Q,kind); nEval=nPop; [rk,cd]=ranks(F,G);
 for g=0:nGen
     if g>0

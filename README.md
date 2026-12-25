@@ -24,7 +24,7 @@
 
 ![Best designs found by the optimiser](EV_Inverter_Sim/results/figures/09_best_designs_v2.png)
 
-<p align="center"><sub>Best designs found by the GPR-based search. Efficiencies in this figure are AI predictions; a sample was re-simulated, as reported below.</sub></p>
+<p align="center"><sub>Best designs found by the GPR-based search. Efficiencies in this figure are AI predictions. A sample was simulated again, as reported below.</sub></p>
 
 ## Overview
 
@@ -36,7 +36,7 @@ This project trains machine-learning models on simulation data, uses them to sea
 flowchart LR
     A["Device datasheets<br/>and assumptions"] --> B["Model A<br/>fast Simulink model"]
     B --> C["Dataset<br/>3,000 designs"]
-    C --> D["Prediction models<br/>ANN and GPR"]
+    C --> D["Prediction models<br/>ANN, GPR and random forest"]
     D --> E["NSGA-II<br/>optimisation"]
     E --> F["Selected designs<br/>simulated again"]
     F --> G["Model B check<br/>Simscape circuit"]
@@ -48,48 +48,81 @@ flowchart LR
 - **Six main power devices** on 400, 800 and 1000 V platforms, with parameters taken from public datasheets.
 - **Five modulation methods:** six-step, SPWM, THIPWM, SVPWM and DPWM.
 - **Two load types:** a permanent-magnet motor with field-oriented control (FOC), or an RL load.
+- **Sensitivity study.** The search is repeated for 20 cases, including changes in cooling, losses, prices, limits and driving conditions.
 - **Traceable data.** Device parameters are marked in the code as table values, curve readings or assumptions.
 
 ## Key results
 
-> [!NOTE]
-> All results come from simulation. Nothing has been validated on hardware yet.
+> [!IMPORTANT]
+> All results come from simulation. Nothing has been validated on the project's own hardware.
+> - **Junction temperature and THD are not validated.** No comparable published measurements were found.
+> - **The SiC loss at low current is an estimate** calculated from datasheet capacitance, not a measured value.
 
 ### Prediction accuracy
 
 Mean absolute error on 447 designs that were not used for training:
 
-| Quantity | ANN | GPR |
-|---|---:|---:|
-| Efficiency (percentage points) | 0.056 | **0.047** |
-| Transistor junction temperature (°C) | 0.37 | **0.36** |
-| Current distortion, THD (percentage points) | 0.23 | **0.14** |
-| Capacitor ripple current (A) | **1.22** | 1.79 |
+| Quantity | ANN | GPR | Random forest |
+|---|---:|---:|---:|
+| Efficiency (percentage points) | 0.054 | **0.051** | 0.429 |
+| Transistor junction temperature (°C) | 0.39 | **0.36** | 4.34 |
+| Current distortion, THD (percentage points) | 0.24 | **0.17** | 0.84 |
+| Capacitor ripple current (A) | **1.24** | 1.79 | 7.04 |
+| Overheated or overloaded designs found (out of 18) | 17 | **18** | 13 |
+
+These errors compare AI with simulation, not with real hardware. Only ANN and GPR are used in the optimisation.
 
 ![Prediction accuracy](EV_Inverter_Sim/results/figures/06_ai_accuracy.png)
 
 ### Designs checked by simulation
 
-For each device below, this is the most efficient GPR-selected design among those re-simulated with the original motor inductance:
+The cheapest design found for each device that still meets every limit when simulated:
 
 | Platform | Device | Modulation | Switching frequency | Weighted efficiency | Inverter volume | Inverter cost |
 |---|---|---|---:|---:|---:|---:|
-| 400 V | Si IGBT | SVPWM | 14.5 kHz | 97.10% | 4.93 L | $957 |
-| 400 V | SiC MOSFET | DPWM | 17.2 kHz | 99.04% | 3.89 L | $1,059 |
-| 800 V | Si IGBT | SVPWM | 14.5 kHz | 96.73% | 3.55 L | $967 |
-| 800 V | SiC MOSFET | DPWM | 17.2 kHz | 99.24% | 3.55 L | $1,131 |
+| 400 V | Si IGBT | SVPWM | 16.9 kHz | 96.74% | 3.89 L | $764 |
+| 400 V | SiC MOSFET | DPWM | 16.7 kHz | 99.04% | 3.89 L | $1,059 |
+| 800 V | Si IGBT | THIPWM | 14.8 kHz | 96.68% | 3.55 L | $967 |
+| 800 V | SiC MOSFET | DPWM | 16.9 kHz | 99.17% | 3.55 L | $1,131 |
 
-All 39 re-simulated GPR designs met the design limits, as did 12 of 16 ANN designs. These totals combine two versions of the voltage rise-time limit: 0.1 µs (28 GPR, 8 ANN) and a relaxed 0.05 µs (11 GPR, 8 ANN). Costs are estimates for comparison, mostly based on retail prices.
-
-### Agreement between the two models
-
-Across 35 test cases, Models A and B differ by no more than about 0.03 percentage points in efficiency and 0.4 °C in junction temperature. They share the same controller and loss data, so this checks the implementation, not agreement with real hardware.
-
-![Model A compared with Model B](EV_Inverter_Sim/results/figures/04_modelA_vs_modelB.png)
+- SiC is clearly more efficient, while the Si IGBT designs cost less. Costs are estimates for comparison, mostly based on retail prices.
+- The 0.13-point gap between 800 V and 400 V SiC is smaller than the model's own uncertainty, so it does not show that 800 V is better.
+- In the main check, **143 of 177** AI-selected designs met every limit: 81 of 87 from GPR and 62 of 90 from ANN. All 34 failures were Si IGBT designs with THD slightly above the 5% limit (5.30% at most). AI-selected designs therefore still need a final simulation.
 
 ### AI search compared with direct simulation
 
-**To be updated.** Further random starts of the direct-simulation search are still running, so no conclusion is given here yet.
+Each method was run from four random starts. The score combines efficiency, volume and cost, uses simulated results only, and is better when higher.
+
+| Method | Score range | Mean score | Designs tried per start | Simulations |
+|---|---:|---:|---:|---|
+| GPR | 0.409–0.420 | **0.415** | 20,200 | 3,000 once for training, then about 100 per start |
+| ANN | 0.407–0.416 | 0.410 | 20,200 | 3,000 once for training, then about 100 per start |
+| Direct simulation | 0.324–0.406 | 0.382 | 840 | 4,200 per start |
+
+With the same number of designs (about 800), the methods score about the same. The AI advantage comes from trying many more designs cheaply, not from a smarter search. For a single optimisation the total time is similar. AI saves time when the search is repeated.
+
+![AI search compared with direct simulation](EV_Inverter_Sim/results/figures/11_ai_vs_simulation_only.png)
+
+### Do the conclusions depend on the assumptions?
+
+SiC designs are more efficient than Si IGBT designs in all 20 cases tested. Si IGBT designs are usually cheaper, but if SiC modules cost half as much, only 800 V SiC remains among the best designs. The THD limit, the voltage rise-time limit and the SiC price matter most.
+
+![Effect of changing the assumptions](EV_Inverter_Sim/results/figures/12_sensitivity.png)
+
+### How far can the model be trusted?
+
+| Check | Result |
+|---|---|
+| Model A against Model B, 35 cases | Within 0.022 percentage points in efficiency and 0.40 °C in junction temperature. They share the same controller and loss data, so this checks the implementation only. |
+| Efficiency at 420 V against a [published measured map](https://doi.org/10.3390/en15197025) | Within 0.72 percentage points at 21 points read from the chart |
+| IGBT loss method at 700 V against [published measurements](https://doi.org/10.1109/TTE.2023.3300669) | Within about 8% when the paper's device data are used |
+| SiC loss at low current | Was too low, so a loss term estimated from datasheet capacitance was added and the affected results were rerun. SiC efficiency falls by 0.05 points on average and by up to 2.08 points at low power ([figure](EV_Inverter_Sim/results/figures/10_low_current_loss_effect.png)). |
+| 800 V drive-cycle loss against [published measurements](https://doi.org/10.3390/wevj14040112) | Still too low: about 73–80% of the measured value for IGBT and 54–66% for SiC, calculated before the low-current term was added |
+| Junction temperature and THD | **Not validated**: no comparable measurements found |
+
+The published tests used different modules and motors, and most values were read from charts. Most model values in this comparison predate the low-current loss term. Details are in the [comparison notes (Chinese)](EV_Inverter_Sim/literature_check/文献对比说明.md).
+
+![Model A compared with Model B](EV_Inverter_Sim/results/figures/04_modelA_vs_modelB.png)
 
 ## Quick start
 
@@ -139,12 +172,14 @@ The repository already includes the dataset and trained models, so you can start
 | Step | Command | Output |
 |---|---|---|
 | 1. Generate data | `ev_dataset(1,2)` and `ev_dataset(2,2)` in two MATLAB windows, then `ev_dataset_merge` | `results/dataset_all.csv` |
-| 2. Train | `ev_ml_train('ANN')` and `ev_ml_train('GPR')` | `results/ml/` |
+| 2. Train | `ev_ml_train('ANN')`, `ev_ml_train('GPR')` and `ev_ml_train('RF')` | `results/ml/` |
 | 3. Test accuracy | `ev_ml_report` | `results/ml/ml_errors.csv` |
 | 4. Optimise | `ev_nsga2('GPR',200,100,1,[],2)` | `results/opt/front_GPR_s1_v2.csv` |
 | 5. Check a sample | `ev_opt_verify({'GPR_s1_v2_sample'},2,'my_check.csv')` | `results/opt/my_check.csv` |
+| 6. Sensitivity study | `ev_sens_run`, then `ev_sens_verify` | `results/sens/verify.csv` |
+| 7. Redraw figures | `python run/plot_tables.py` | `results/figures/` |
 
-Steps 1 and 2 skip work that is already saved. To rebuild from scratch, first move the existing dataset parts or trained models elsewhere. Steps 3 and 4 overwrite the listed results. On the author's PC, data generation took about 57 minutes and GPR training about 64 minutes.
+Steps 1 and 2 skip work that is already saved. To rebuild from scratch, first move the existing dataset parts or trained models elsewhere. Steps 3, 4, 6 and 7 can overwrite the listed results. On the author's PC, training took about 77 minutes for GPR, 56 for ANN and 8 for random forest. Rerunning everything with the two scripts in `pipeline/` takes about 8 hours.
 
 ## Design problem
 
@@ -170,9 +205,14 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── blocks/                 Control and modulation code
     ├── build/                  Scripts that generate the models
     ├── run/                    Simulation, sweep, dataset and plotting
-    ├── ml/                     ANN and GPR training and testing
+    ├── ml/                     Training and testing of the prediction models
     ├── opt/                    NSGA-II optimisation and checking
+    ├── sens/                   Sensitivity study
+    ├── literature_check/       Comparison with published measurements
+    ├── pipeline/               Scripts that rerun the whole workflow
     ├── results/                Data, trained models and figures
+    ├── backup_before_E0/       A few earlier result tables, used by comparison scripts
+    ├── results_before_E0/      Earlier results needed to redraw Figure 10
     └── README.md               Detailed technical notes (Chinese)
 ```
 
@@ -181,15 +221,19 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - The motor is representative, not a production design. Magnetic saturation and iron loss are not included.
 - Switching transitions are ideal. Electromagnetic interference is not modelled, and turn-off overvoltage is only estimated.
 - Most component prices are public retail prices, not automotive volume prices. The 1000 V SiC cost is therefore heavily overstated.
+- The added SiC loss at low current is estimated from datasheet capacitance and could be up to about twice as large.
+- Many optimised designs sit close to the 5% THD limit. Because THD is not validated, real hardware might exceed it.
 - Operating-point weights, the THD limit and the DC-link ripple limit are assumptions, not a certified drive cycle or standard.
 
 ## Roadmap
 
 - [x] Build and cross-check the two inverter models
 - [x] Generate the 3,000-point dataset
-- [x] Train and test the ANN and GPR models
+- [x] Train and test the ANN, GPR and random forest models
 - [x] Optimise and re-simulate selected designs
-- [ ] Complete the comparison with direct-simulation optimisation
+- [x] Compare with direct-simulation optimisation
+- [x] Test how the assumptions affect the results
+- [x] Compare losses with published measurements where suitable data exist
 - [ ] Hardware validation at low voltage (planned)
 
 ## Use of AI

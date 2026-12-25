@@ -22,6 +22,7 @@ else                % 1000 V 母线
     K.cap=struct('part','KEMET C4AQUEW5450A3BJ','V',1300,'C',45e-6,'Irms',34,'dim',[57.5 45 65],'price',21.07,'src','KEMET 手册 F3114（1300 V 70C / 1100 V 85C，电流为 70C）；价格：Newark，18 件起');
 end
 % ---- 其余部分 ----
+s=ev_scenario; K.price=K.price*s.kMod; K.cap.price=K.cap.price*s.kCap; if startsWith(dev,'sic'), K.price=K.price*s.kSiC; end   % 敏感性分析用，默认不改变
 K.hCooler=20;       % 水冷板厚度 mm，面积等于模块底面积 [假设]
 K.hBoards=25;       % 驱动板和控制板占用高度 mm，面积等于模块底面积 [假设]
 K.pack=0.6;         % 装配填充率：零件体积 / 外壳体积 [假设]

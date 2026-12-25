@@ -1,0 +1,39 @@
+﻿source,model_device,condition,quantity,published,model,how_read,difference
+Su 2022,igbt750,"420 V, 10 kHz, 2150 rpm, 200 Nm",efficiency %,96.0,96.406,read from chart,0.406
+Su 2022,igbt750,"420 V, 10 kHz, 3050 rpm, 200 Nm",efficiency %,97.0,97.428,read from chart,0.428
+Su 2022,igbt750,"420 V, 10 kHz, 1650 rpm, 150 Nm",efficiency %,95.0,95.077,read from chart,0.077
+Su 2022,igbt750,"420 V, 10 kHz, 2100 rpm, 150 Nm",efficiency %,96.0,96.07,read from chart,0.07
+Su 2022,igbt750,"420 V, 10 kHz, 2800 rpm, 150 Nm",efficiency %,97.0,97.014,read from chart,0.014
+Su 2022,igbt750,"420 V, 10 kHz, 4300 rpm, 150 Nm",efficiency %,98.0,98.039,read from chart,0.039
+Su 2022,igbt750,"420 V, 10 kHz, 2000 rpm, 100 Nm",efficiency %,96.0,95.497,read from chart,-0.503
+Su 2022,igbt750,"420 V, 10 kHz, 2800 rpm, 100 Nm",efficiency %,97.0,96.734,read from chart,-0.266
+Su 2022,igbt750,"420 V, 10 kHz, 4150 rpm, 100 Nm",efficiency %,98.0,97.778,read from chart,-0.222
+Su 2022,igbt750,"420 V, 10 kHz, 2900 rpm, 50 Nm",efficiency %,97.0,96.413,read from chart,-0.587
+Su 2022,igbt750,"420 V, 10 kHz, 4350 rpm, 50 Nm",efficiency %,98.0,97.59,read from chart,-0.41
+Su 2022,sic750,"420 V, 10 kHz, 1850 rpm, 200 Nm",efficiency %,97.0,97.723,read from chart,0.723
+Su 2022,sic750,"420 V, 10 kHz, 2450 rpm, 200 Nm",efficiency %,98.0,98.254,read from chart,0.254
+Su 2022,sic750,"420 V, 10 kHz, 1650 rpm, 150 Nm",efficiency %,97.0,97.624,read from chart,0.624
+Su 2022,sic750,"420 V, 10 kHz, 2200 rpm, 150 Nm",efficiency %,98.0,98.19,read from chart,0.19
+Su 2022,sic750,"420 V, 10 kHz, 4500 rpm, 150 Nm",efficiency %,99.0,99.094,read from chart,0.094
+Su 2022,sic750,"420 V, 10 kHz, 1200 rpm, 100 Nm",efficiency %,97.0,97.053,read from chart,0.053
+Su 2022,sic750,"420 V, 10 kHz, 2050 rpm, 100 Nm",efficiency %,98.0,98.225,read from chart,0.225
+Su 2022,sic750,"420 V, 10 kHz, 3750 rpm, 100 Nm",efficiency %,99.0,99.011,read from chart,0.011
+Su 2022,sic750,"420 V, 10 kHz, 1300 rpm, 50 Nm",efficiency %,98.0,97.564,read from chart,-0.436
+Su 2022,sic750,"420 V, 10 kHz, 2800 rpm, 50 Nm",efficiency %,99.0,98.842,read from chart,-0.158
+Umegami 2023,igbt1200,"800 V, 10 kHz, drive cycle, Nissan Leaf",inverter loss kWh,0.287,0.208,printed on chart,-0.079
+Umegami 2023,sic1200,"800 V, 10 kHz, drive cycle, Nissan Leaf, ROHM SiC 2G",inverter loss kWh,0.138,0.062,printed on chart,-0.076
+Umegami 2023,sic1200,"800 V, 10 kHz, drive cycle, Nissan Leaf, ROHM SiC 3G",inverter loss kWh,0.219,0.062,printed on chart,-0.157
+Umegami 2023,sic1200,"800 V, 10 kHz, drive cycle, Nissan Leaf, ROHM SiC 4G",inverter loss kWh,0.115,0.062,printed on chart,-0.053
+Umegami 2023,igbt1200,"800 V, 10 kHz, drive cycle, BMW i4",inverter loss kWh,0.341,0.274,printed on chart,-0.067
+Umegami 2023,sic1200,"800 V, 10 kHz, drive cycle, BMW i4, ROHM SiC 2G",inverter loss kWh,0.154,0.085,printed on chart,-0.069
+Umegami 2023,sic1200,"800 V, 10 kHz, drive cycle, BMW i4, ROHM SiC 3G",inverter loss kWh,0.238,0.085,printed on chart,-0.153
+Umegami 2023,sic1200,"800 V, 10 kHz, drive cycle, BMW i4, ROHM SiC 4G",inverter loss kWh,0.129,0.085,printed on chart,-0.044
+Yildirim 2022,sic1200,"750 V, 10 kHz, 31 kVA",efficiency %,99.37,99.418,read from chart,0.048
+Yildirim 2022,sic1200,"750 V, 10 kHz, 63 kVA",efficiency %,99.29,99.373,read from chart,0.083
+Yildirim 2022,sic1200,"750 V, 10 kHz, 94 kVA",efficiency %,99.21,99.315,read from chart,0.105
+Yildirim 2022,sic1200,"750 V, 10 kHz, 125 kVA",efficiency %,99.1,99.25,read from chart,0.15
+Yildirim 2022,sic1200,"750 V, 10 kHz, 150 kVA",efficiency %,99.0,99.196,read from chart,0.196
+Yildirim 2022,sic1200,"750 V, 10 kHz, 165 kVA",efficiency %,98.85,99.162,read from chart,0.312
+Yildirim 2022,sic1200,"750 V, 10 kHz, 185 kVA",efficiency %,98.62,99.117,read from chart,0.497
+Ricardo 2024,sic1200,"598 V, 213.6 kW, 422 A rms, 10 kHz assumed",efficiency %,98.564,98.467,printed in report,-0.097
+Ricardo 2024,sic1200,"598 V, 213.6 kW, 422 A rms, 20 kHz assumed",efficiency %,98.564,97.763,printed in report,-0.801

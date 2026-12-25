@@ -16,6 +16,6 @@ function v=val(z,t,u), v=interp1(z.series.time,z.series.values(u),t,'previous','
 function c=cumT(q,t)
 % Simscape 的 onStateLosses 记录在大电流时偶尔出现单个采样点的负尖峰（约 -1.5e7 W，而同一时刻 v*i 只有几百瓦）。
 % 导通损耗不可能为负，这些点改用同一时刻的 v*i；其余采样点不变。
-p=val(q.onStateLosses,t,'W'); n=p<-1; vi=val(q.vce,t,'V').*val(q.ice,t,'A'); p(n)=max(vi(n),0); c=cumsum(p)*(t(2)-t(1));
+p=val(q.onStateLosses,t,'W'); n=p<-1; if any(n), vi=val(q.v,t,'V').*val(q.i,t,'A'); p(n)=max(vi(n),0); end, c=cumsum(p)*(t(2)-t(1));
 end
 function c=cum2(d,t), c=cumsum(max(val(d.v,t,'V').*val(d.i,t,'A'),0))*(t(2)-t(1)); end

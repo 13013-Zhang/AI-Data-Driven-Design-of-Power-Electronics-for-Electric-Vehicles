@@ -75,6 +75,17 @@ R = ev_run(ev_case('Vdc',800,'dev','sic1200','mod','SVPWM','fsw',20e3),'A')
 7. 每个器件用各自手册的栅极电阻，开关速度因此不同（例如 `sic1700` 为 1.5 Ω，`sic1200` 为 5.1 Ω），所以不同电压等级的损耗差别不全是电压造成的。
 8. `igbt1700` 是工业模块，不适合 10 kHz，结果只作对照。
 
+9. SiC 的小电流开关损耗（`D.E0`，见 `config/ev_devices.m`）由手册的输出电容估算，不是实测值。
+10. 没有实物验证。与公开论文对比时，400 V 效率吻合；SiC 在小电流时仍可能偏低；THD 和结温没有找到可比的实测（见 `literature_check/文献对比说明.md`）。
+
+## 小电流开关损耗（2026 年 12 月 25 日加入的改动，全部结果已据此重跑）
+
+- 原因：SiC 芯片的输出电容每次开通都要放电，电流接近 0 时仍有损耗，原来的模型漏掉了这一项。
+- 做法：三种 SiC 的开通能量加上 `E0·max(0, 1 − I/I1)`，I1 是手册曲线的第一个电流点；IGBT 和 Si MOSFET 不变。依据和核对方法见 `literature_check/小电流开关损耗_修改说明.md`。
+- 数据：3000 个设计中 1500 个 SiC 点重新仿真；1500 个 IGBT 点参数完全没变，沿用原来的仿真结果。
+- 影响：SiC 效率平均下降 0.05 个百分点，最多下降 2.08（小功率时）。对比图是 `results/figures/10_low_current_loss_effect.png`。
+- 改动前的完整代码、模型和结果保存在作者电脑的 `backup_before_E0/` 和 `results_before_E0/`。GitHub 上这两个文件夹只放了画图和对比脚本需要的几个表格；完整的改动前版本可在 GitHub 历史记录 `89d4c23` 中查看。
+
 ## 重新生成模型和批量对比
 
 ```matlab
@@ -84,14 +95,16 @@ build_modelB('PMSM','MOSFET'); build_modelB('PMSM','IGBT'); build_modelB('RL','M
 ev_sweep('main'); ev_sweep('fsw'); ev_sweep('validate'); ev_plots;
 ```
 
+`ev_sweep` 的结果存成 `*_part1.csv`，不会覆盖现有的 `*_all.csv`；`ev_plots` 会优先画新的 `*_part*.csv`。
+
 重新生成时，旧的 .slx 会移到 `models/backup`，不会删除。
 
 ## results 文件夹
 
 - `main_all.csv`：120 个对比工况（8 种器件 × 5 种调制 × 3 种工况），模型 A。
-- `fsw_part1/2.csv`：开关频率扫描，4000 rpm、150 Nm、SVPWM。`TjOK=0` 表示超过允许结温，结果无效。
-- `validate_part1/2.csv`：同一工况的模型 A 和 B 对比。模型 B 的 `Pon` 一列是开通加关断损耗之和。
-- 三张 PNG：各调制方式的损耗、各调制方式的电流 THD、开关频率与效率和结温。
+- `fsw_all.csv`：开关频率扫描，4000 rpm、150 Nm、SVPWM。`TjOK=0` 表示超过允许结温，结果无效。
+- `validate_all.csv`：同一工况的模型 A 和 B 对比。模型 B 的 `Pon` 一列是开通加关断损耗之和。
+- `loss_by_modulation.png`、`thd_by_modulation.png`、`fsw_sweep.png`：由 `ev_plots` 画出。
 
 ## 体积和成本
 
@@ -119,7 +132,7 @@ R = ev_design('sic1200',4,'fsw',10e3,'speed',4000,'torque',320);   % 4 = 母线�
 
 ## AI 模型（`ml/`）
 
-- `ev_ml_train('ANN')`、`ev_ml_train('GPR')`：训练两种预测模型。数据按 70/15/15 分成训练、验证、测试。`ev_ml_report` 用没见过的测试数据算误差并画图，结果在 `results/ml/`。
+- `ev_ml_train('ANN')`、`ev_ml_train('GPR')`、`ev_ml_train('RF')`：训练神经网络、高斯过程、随机森林三种预测模型。数据按 70/15/15 分成训练、验证、测试。`ev_ml_report` 用没见过的测试数据算误差并画图，结果在 `results/ml/`。
 - `ev_ml_progress`：训练进度窗口。
 - 体积和成本本来就由公式算出，它们误差很小不能说明 AI 有多强；要看效率、温度、谐波和电容电流。
 
@@ -127,40 +140,47 @@ R = ev_design('sic1200',4,'fsw',10e3,'speed',4000,'torque',320);   % 4 = 母线�
 
 - `ev_nsga2(kind,nPop,nGen,seed)`：同时优化效率、体积、成本。`kind` 是 `'ANN'`、`'GPR'` 或 `'SIM'`（每个设计都真的仿真）。
 - `ev_opt_verify({'ANN_s1','GPR_s1'})`：把 AI 选出的设计重新仿真核对。AI 选出的设计必须经过这一步才能用。
-- `ev_opt_progress`：优化进度窗口。`python opt/plot_opt.py`：画对比图。结果在 `results/opt/`。
+- `ev_opt_progress`：优化进度窗口。图由 `python run/plot_tables.py` 画出。结果在 `results/opt/`。
 - 工作点、权重、谐波不超过 5% 和母线波动不超过 10% 都是假设，写在 `ev_opt_problem.m`。
-- 模型没有算电磁干扰和关断过电压，所以优化总会选最小的门极电阻；电机电感没有计代价，所以总会偏向上限 1.5 倍。这两个结果不能直接当设计建议（第一版的问题，第二版已处理，见下）。
-
-### 第二版优化：给门极电阻和电机电感加上代价
-
-- 第一版的程序和结果原样保存在 `results/backup_opt_v1/`，`results/opt/` 里原来的结果文件也没有改动。新结果文件名以 `_v2`、`_v3` 结尾。
-- 运行：`ev_nsga2('GPR',200,100,1,[],2)`。最后一个数选版本：1 = 第一版；2 = 电压上升时间不短于 0.1 us；3 = 放宽到 0.05 us（假设）。第 5 个数填 1 表示电机电感保持原值。
+- 运行：`ev_nsga2('GPR',200,100,1,[],2)`，第 4 个数是随机起点。最后一个数固定用 2：电压上升时间不短于 0.1 us，并给门极电阻和电机电感加上代价。结果文件名以 `_v2` 结尾。第 5 个数填 1 表示电机电感保持原值。
 - 门极电阻（`opt/ev_opt_gate.m`）：电阻越小，电压变化越快，越伤电机绝缘。0.1 us 来自 NEMA MG1 Part 31（工业变频电机标准，从二手资料查到，没有核对标准原文），不是某款车用电机的指标。手册没给开通时的电压变化速度，按与关断相同处理，这是假设。
 - 电机电感：按“铁心加长”估算，每增加 1 倍电感加 495 美元和 3 L（美国能源部 EETT Roadmap 2017 表 4 的 2025 目标值，偏低；换算方法是假设）。结果里 `costMotor`、`volMotor` 单列，不混进逆变器的 `cost`、`volume`。
-- 核对：`ev_opt_verify({'GPR_s1_Lfix_v2'},2,'verify_v2.csv')`；画图：`python opt/plot_opt_v2.py`。
+- 核对：`ev_opt_verify({'GPR_s1_Lfix_v2'},2,'verify_v2.csv')`。
 
-### 第二版：最终核对和对比（主要结果）
-- 模型 B 复核：4 种器件的 GPR 设计各 5 个工况，共 20 点（`check_modelB_v2.csv`）。效率最多差 0.03 个百分点，结温最多差 0.4 °C。
-- `run/ev_logB.m`：Simscape 的导通损耗记录偶尔出现单点负尖峰，程序会用同一时刻的电压乘电流代替。
-- 随机起点：GPR 用 4 个种子，综合得分（超体积，AI 预测）0.422–0.423，基本一致。
-- **待更新：** 直接仿真正在补跑更多随机起点，下面三条对比是补跑前的初步结果，不是最终结论。
-- 和直接反复仿真比较（`python run/compare_v2.py`）：GPR 抽查的 20 个设计经仿真确认后得分 0.421，直接仿真 0.396（840 个设计，72 分钟，只有 1 个种子，结束时仍在缓慢上升）。
-- 搜索数量不同：GPR 评估 20200 个设计，直接仿真 840 个。同样约 800 个设计时，GPR 的预测得分为 0.392–0.410，与直接仿真接近，所以优势主要来自能试更多设计。
-- 时间：GPR 搜索约 1.5–3 分钟，但事先要约 57 分钟仿真数据和约 64 分钟训练。本次直接仿真的前两代因电脑变慢用了 22 分钟，不宜直接用 72 分钟比较速度。
+### 主要结果
+- AI 预测误差（447 个没见过的设计，效率平均误差）：GPR 0.051、ANN 0.054、随机森林 0.43 个百分点。优化只用 GPR 和 ANN。
+- 仿真核对 177 个 AI 设计：143 个合格。不合格的都是 Si IGBT 设计，电流 THD 略超 5%（最高 5.30%）。GPR 81/87 合格，ANN 62/90 合格。
+- 模型 B 复核 20 个工况（`check_modelB_v2.csv`）：效率最多差 0.022 个百分点，结温最多差 0.40 °C。
+- AI 和直接反复仿真的对比（各 4 个随机起点，综合得分越高越好，全部用仿真结果计算）：GPR 0.409–0.420，ANN 0.407–0.416，直接仿真 0.324–0.406。
+- 看相同的设计数量（约 800 个）时，AI 的预测得分是 0.372–0.403，与直接仿真接近。所以 AI 的优势主要来自能便宜地试更多设计（20200 个对 840 个），不是搜索方法更聪明。
+- 仿真次数：直接仿真每个起点 4200 次（840 个设计 × 5 个工况）；AI 事先要 3000 次训练仿真，之后每个起点只需约 100 次核对。只优化一次时，两者总时间差别不大；要反复优化（例如敏感性分析）时 AI 才明显更快。
+
+## 敏感性分析（`sens/`）
+- `ev_sens_cases.m` 列出 20 种改动，每次只改一个假设；`ev_scenario.m` 说明每个系数的含义。
+- `ev_sens_run` 逐个优化；`ev_sens_pool` 把所有设计放在一起，在每种假设下重新打分，去掉单次优化的随机误差；`ev_sens_verify` 用仿真核对，结果是 `results/sens/verify.csv`。
+- 原来单次优化的结果在 `results/sens/single_run/`。
+- 改变冷却、热阻、开关损耗时，AI 没有重新训练，而是用 `ev_loss_correct.m` 修正预测，与仿真相比效率最多差 0.033 个百分点。
+- 结果（各类器件最便宜的合格设计，仿真值）：主要结果里 800 V SiC 99.17%、400 V SiC 99.04%、400 V IGBT 96.74%、800 V IGBT 96.68%；成本依次约 1131、1061、766、967 美元。
+- 20 种情况里 SiC 的效率都高于 IGBT。大多数情况下 IGBT 更便宜；SiC 模块半价时，只剩 800 V SiC 在最优设计里。
+- 影响最大的假设：THD 上限（放宽到 8% 时 800 V IGBT 升到 98.24%）、电压上升时间（要求 0.2 us 时 400 V SiC 退出最优设计）、SiC 价格。母线波动上限 5%–15% 没有影响。
+- 小电流损耗加倍时，800 V SiC 比 400 V SiC 的优势从 0.13 缩小到约 0.06 个百分点。这个差距比模型本身的不确定性小，不能据此断言 800 V 更好。
+- `verify.csv` 里名字以 `failed_` 开头的是仿真后略超谐波上限、已被替换的设计（共 14 个，超出 0.003–0.05 个百分点）。THD 上限 4% 时，400 V IGBT 试了 5 个设计仍略超，图里画成空心。
+- `ev_sens_e0fix` 只用来补一行：小电流损耗加倍时，用主要结果里最便宜的 800 V SiC 设计再仿真一次。
+
+## 从头重跑全部（`pipeline/`）
+`lane_a.m`（数据、训练、优化、直接仿真）和 `lane_b.m`（对比工况、模型 B 复核、敏感性分析）在两个 MATLAB 里同时运行，中断后会接着做，合计约 8 小时。`ev_live` 显示实时进度。
 
 ## 数据表格对应的图
-`python run/plot_tables.py` 重画 `results/figures/` 里的 11 张图；其余的图沿用原来的位置。`ev_live` 可实时查看本轮计算进度。
+`python run/plot_tables.py` 重画 `results/figures/` 里的 12 张图；其余的图沿用原来的位置。`ev_live` 可实时查看本轮计算进度。
 
 | 数据表 | 图 |
 |---|---|
 | `main_all.csv`（120 个对比工况） | `loss_by_modulation.png`、`thd_by_modulation.png`、`figures/01`（损耗组成）、`figures/02`（结温） |
-| `fsw_part*.csv`（开关频率扫描） | `fsw_sweep.png`、`figures/03` |
-| `validate_part*.csv`、`opt/check_modelB_v2.csv`（模型 A/B 复核） | `figures/04` |
+| `fsw_all.csv`（开关频率扫描） | `fsw_sweep.png`、`figures/03` |
+| `validate_all.csv`、`opt/check_modelB_v2.csv`（模型 A/B 复核） | `figures/04` |
 | `dataset_all.csv`（3000 次仿真） | `analysis/1`–`6`、`figures/05` |
 | `ml/ml_errors.csv`、`ml/ml_feasibility.csv` | `ml/ml_test_accuracy.png`、`figures/06` |
 | `opt/hist_*.csv` | `figures/07` |
-| `opt/verify*.csv` | `figures/08`、`figures/10` |
-| `opt/front_*.csv` | `opt/opt_comparison.png`、`figures/09`、`figures/11` |
-| `opt/check_sic1700_strict.csv` | `opt/opt_v2_comparison.png` |
-
-`opt/check_modelB_v2_raw.csv` 是修正损耗读取程序之前的旧结果（最后两行有误），只作记录，不画图。`opt/*_s99*` 是程序测试，不画图。
+| `opt/verify_v2.csv` | `figures/08`、`figures/10`、`figures/11` |
+| `opt/front_*_v2.csv` | `figures/09`、`figures/11` |
+| `sens/verify.csv` | `figures/12` |

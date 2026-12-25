@@ -18,3 +18,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 ~$*
+
+# Progress logs of long runs
+EV_Inverter_Sim/results/live/
+EV_Inverter_Sim/results/sens/*.log

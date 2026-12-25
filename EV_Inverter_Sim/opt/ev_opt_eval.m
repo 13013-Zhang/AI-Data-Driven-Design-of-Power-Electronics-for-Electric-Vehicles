@@ -8,7 +8,7 @@ if strcmp(kind,'SIM')
     parfor k=1:n*p, r=ev_point(q(k)); if r.ok && r.valid, Y(k,:)=[r.eff r.TjT r.TjD r.THDi r.IcapRms r.dVdcPct]; end, end
     ok=~isnan(Y(:,1)); g=struct('Tj',0,'Icap',0,'THD',0);
 else
-    Y=ev_ml_predict(kind,W); ok=opOK(W,Q); g=Q.margin;          % 电压够不够可直接用公式判断，不需要 AI
+    Y=ev_loss_correct(ev_ml_predict(kind,W),W); ok=opOK(W,Q); g=Q.margin;          % 电压够不够可直接用公式判断，不需要 AI
 end
 sh=@(v)reshape(v,p,n)'; eff=sh(Y(:,1)); Tj=sh(max(Y(:,2),Y(:,3))); THD=sh(Y(:,4)); Ic=sh(Y(:,5)); rip=sh(Y(:,6)); ok=sh(ok);
 Icm=reshape([V.IcapMax],[],1); w=Q.pts(:,3)'; Po=(Q.pts(:,1).*Q.pts(:,2))'; w=w/sum(w); Pin=Po./(eff/100); u=w>0;
