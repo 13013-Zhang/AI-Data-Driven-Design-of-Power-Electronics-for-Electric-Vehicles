@@ -89,6 +89,18 @@ The cheapest design found for each device that still meets every limit when simu
 - The 0.13-point gap between 800 V and 400 V SiC is smaller than the model's own uncertainty, so it does not show that 800 V is better.
 - In the main check, **143 of 177** AI-selected designs met every limit: 81 of 87 from GPR and 62 of 90 from ANN. All 34 failures were Si IGBT designs with THD slightly above the 5% limit (5.30% at most). AI-selected designs therefore still need a final simulation.
 
+### Can the failed designs improve the AI?
+
+As an extra experiment, the 34 failed designs were added to the training data and the optimisation was repeated. Designs that met every limit when simulated, from four random starts with 20 designs each:
+
+| Method | GPR | ANN |
+|---|---:|---:|
+| Original models, 3% THD safety margin | 75 of 80 | 53 of 80 |
+| Original models, 6% THD safety margin | 79 of 80 | 66 of 80 |
+| Retrained with the failed designs, 3% margin | 79 of 80 | 74 of 80 |
+
+For GPR, a larger margin works just as well as retraining. For ANN, retraining passed more designs, but four random starts can only show a trend. See the [experiment folder](EV_Inverter_Sim/feedback_experiment/).
+
 ### AI search compared with direct simulation
 
 Each method was run from four random starts. The score combines efficiency, volume and cost, uses simulated results only, and is better when higher.
@@ -212,6 +224,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── opt/                    NSGA-II optimisation and checking
     ├── sens/                   Sensitivity study
     ├── literature_check/       Comparison with published measurements
+    ├── feedback_experiment/    Extra experiment: retraining with failed designs
     ├── pipeline/               Scripts that rerun the whole workflow
     ├── results/                Data, trained models and figures
     ├── backup_before_E0/       A few earlier result tables, used by comparison scripts
