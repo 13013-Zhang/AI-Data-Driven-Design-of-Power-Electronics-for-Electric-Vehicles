@@ -244,7 +244,7 @@ R = ev_run(C,'A')   % 效率、损耗、THD 和结温
     ├── sens/                   敏感性分析
     ├── literature_check/       与公开实测数据的对比
     ├── feedback_experiment/    补充实验：加入不合格设计后重新训练
-    ├── report_figures/         报告 12 张图的 MATLAB 画图程序和图片
+    ├── report_figures/         报告图的 MATLAB 画图程序和图片（12 张中的 11 张）
     ├── pipeline/               从头重跑全部流程的脚本
     ├── results/                数据、训练好的模型和图
     ├── backup_before_E0/       少量改动前的结果表，供对比脚本使用

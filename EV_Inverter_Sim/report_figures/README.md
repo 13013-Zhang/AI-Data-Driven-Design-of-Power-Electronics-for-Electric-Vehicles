@@ -1,14 +1,14 @@
 # 报告图 / Report figures
 
-`make_figures.m` 用 MATLAB 重画报告里的 12 张图，只读取结果文件，图片写入 `figures/`（会覆盖同名图片）。在本文件夹运行：
+`make_figures.m` 用 MATLAB 重画报告里的图（共 12 张，公开版画 11 张），只读取结果文件，图片写入 `figures/`（会覆盖同名图片）。在本文件夹运行：
 
-`make_figures.m` redraws all 12 report figures from the result files and writes them to `figures/`, replacing files with the same name. Run it in this folder:
+`make_figures.m` redraws the report figures (11 of 12 in this public version) from the result files and writes them to `figures/`, replacing files with the same name. Run it in this folder:
 
 ```matlab
 make_figures
 ```
 
 - 需要 `feedback_experiment/` 里的结果，仓库中已包含。 / It needs the results in `feedback_experiment/`, which are included.
-- `pcb_layout.png` 是逆变器电路板的布局图。 / Layout of the inverter board.
+- 含电路板布局的那张图（`pcb`）和布局截图 `pcb_layout.png` 没有放在这里，运行时会自动跳过，所以这里只有 11 张图。 / The figure with the board layout (`pcb`) and its picture `pcb_layout.png` are not included here. The program skips that figure, so 11 of the 12 figures are drawn here.
 - `pcb_waveforms.csv` 是按示波器照片描点得到的，不是示波器直接导出的数据。只包含一相的栅极信号，测量时没有接母线。 / Traced from oscilloscope photos, not exported from the oscilloscope. It covers the gate signals of one phase, measured with the bus off.
 - `pcb_switching.csv` 也是按示波器照片描点得到的：U 相开关节点和下管栅极，空载，母线约 23 V。 / Also traced from an oscilloscope photo: switching node and lower gate of phase U, without a load, bus about 23 V.

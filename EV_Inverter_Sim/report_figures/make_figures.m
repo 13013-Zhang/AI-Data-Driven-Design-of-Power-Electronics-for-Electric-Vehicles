@@ -1,5 +1,6 @@
 function make_figures(root, fb, out)
 % MAKE_FIGURES  Draw every figure of the ES327 project report in MATLAB.
+%   The board figure (pcb) is skipped when pcb_layout.png is missing.
 %   make_figures(root, fb, out)
 %   root : EV_Inverter_Sim folder             (default: parent of this file)
 %   fb   : folder with the feedback results   (default: root/feedback_experiment/results/opt)
@@ -286,6 +287,7 @@ end
 
 %% ---------------------------------------------------------------- 11 inverter board
 function fig_pcb(S,here)
+if ~isfile(fullfile(here,'pcb_layout.png')), fprintf('  pcb skipped: pcb_layout.png is not included in the public repository\n'); return, end
 w = rd(fullfile(here,'pcb_waveforms.csv')); f = newfig(S,3.3); t = tiledlayout(f,2,2,'TileSpacing','compact','Padding','tight');
 a = nexttile(t,1,[2 1]); image(a,imread(fullfile(here,'pcb_layout.png'))); axis(a,'image','off'); title(a,'(a) Board layout','FontSize',9,'Color',S.ink);
 V = {'period','zoom'}; tt = {'(b) One period, 10 kHz','(c) Dead time'}; C = {hex('4a4a4a'),S.aqua}; xl = {[-100 0],[-1.7 4]};

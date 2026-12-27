@@ -244,7 +244,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── sens/                   Sensitivity study
     ├── literature_check/       Comparison with published measurements
     ├── feedback_experiment/    Extra experiment: retraining with failed designs
-    ├── report_figures/         MATLAB program and output for the 12 report figures
+    ├── report_figures/         MATLAB program and output for the report figures (11 of 12)
     ├── pipeline/               Scripts that rerun the whole workflow
     ├── results/                Data, trained models and figures
     ├── backup_before_E0/       A few earlier result tables, used by comparison scripts
