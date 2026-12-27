@@ -54,7 +54,7 @@ flowchart LR
 ## Key results
 
 > [!IMPORTANT]
-> All results come from simulation. Nothing has been validated on the project's own hardware.
+> All design results come from simulation. The project's own low-voltage board has only been tested without a load, so it does not validate them.
 > - **Junction temperature and THD are not validated.** No comparable published measurements were found.
 > - **The SiC loss at low current is an estimate** calculated from datasheet capacitance, not a measured value.
 
@@ -138,6 +138,25 @@ The published tests used different modules and motors, and many values were read
 ![Model compared with published measurements](EV_Inverter_Sim/literature_check/comparison.png)
 
 ![Model A compared with Model B](EV_Inverter_Sim/results/figures/04_modelA_vs_modelB.png)
+
+### First hardware tests
+
+A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been made as a platform for later measurements. So far it has only been tested **without a load**, at 10 kHz switching and 50 Hz output:
+
+| Bus voltage | Modulation index | Measured line voltage (RMS) | Calculated |
+|---:|---|---|---:|
+| 11.56 V | 0.4, SPWM | 2.832, 2.832 and 2.835 V | 2.83 V |
+| 11.57 V | 1.0, SVPWM | 7.066 V (one reading) | 7.09 V |
+| 23.12 V | 0.4 | 5.67, 5.67 and 5.667 V | 5.66 V |
+| 23.17 V | 1.0, SVPWM | 14.16 V (U-V only) | 14.19 V |
+
+Measured and calculated voltages differ by no more than about 0.3%. The measured dead time is 0.99 µs, against a setting of 1 µs. With a bus of about 23 V, the phase U switching node measured about 28 V peak to peak, including ringing. Phases V and W were checked on the oscilloscope screen, but not recorded.
+
+These tests show that the board produces the intended voltages. A motor, a load and a 48 V bus have not been tested, and efficiency, temperature and THD have not been measured.
+
+![Phase U switching without a load](EV_Inverter_Sim/report_figures/figures/pcb_switching.png)
+
+<sub>Redrawn from an oscilloscope photo, so small details are approximate.</sub>
 
 ## Quick start
 
@@ -225,7 +244,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── sens/                   Sensitivity study
     ├── literature_check/       Comparison with published measurements
     ├── feedback_experiment/    Extra experiment: retraining with failed designs
-    ├── report_figures/         MATLAB program and output for the 11 report figures
+    ├── report_figures/         MATLAB program and output for the 12 report figures
     ├── pipeline/               Scripts that rerun the whole workflow
     ├── results/                Data, trained models and figures
     ├── backup_before_E0/       A few earlier result tables, used by comparison scripts
@@ -251,7 +270,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Compare with direct-simulation optimisation
 - [x] Test how the assumptions affect the results
 - [x] Compare losses with published measurements where suitable data exist
-- [ ] Hardware validation at low voltage (board made; gate drive and dead time of one phase measured; power stage not yet run)
+- [ ] Hardware validation at low voltage (12 V and 24 V no-load tests passed; motor, load and 48 V tests still to do)
 
 ## Use of AI
 

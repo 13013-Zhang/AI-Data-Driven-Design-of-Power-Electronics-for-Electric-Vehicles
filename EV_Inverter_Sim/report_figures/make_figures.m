@@ -14,7 +14,7 @@ S = style(); S.out = out; R = fullfile(root,'results');
 fig_system(S); fig_framework(S); fig_references(S);
 fig_literature(S, fullfile(root,'literature_check'));
 fig_modulation(S,R); fig_convergence(S,R); fig_thd(S,R);
-fig_feedback(S,R,fb); fig_cost(S,R); fig_sensitivity(S,R); fig_pcb(S,here);
+fig_feedback(S,R,fb); fig_cost(S,R); fig_sensitivity(S,R); fig_pcb(S,here); fig_switching(S,here);
 fprintf('All figures written to %s\n', out);
 end
 
@@ -64,7 +64,7 @@ function T = rd(p), T = readtable(p,'Delimiter',',','NumHeaderLines',0,'ReadVari
 
 %% ---------------------------------------------------------------- 1 system
 function fig_system(S)
-f = newfig(S,2.55); a = canvas(f,[-1.1 15.4],[-2.05 5.25]); k = S.ink;
+f = newfig(S,2.55); a = canvas(f,[-1.75 17.0],[-2.05 5.25]); k = S.ink;
 rectangle(a,'Position',[4.5 -.4 7.7 5],'EdgeColor',S.grey,'LineStyle','--');
 T(a,8.35,4.92,'Inverter: optimised device, {\itC}_{dc}, {\itR}_g, {\itf}_{sw} and modulation',S.ink2);
 % battery
@@ -77,20 +77,22 @@ for i = 0:3, P(a,2.95+.3*i+.15*cos(th),4+.2*sin(th),k); end
 T(a,3.4,4.45,'{\itL}_{bat}',k); P(a,[4.0 11],[4 4],k); P(a,[0 11],[0 0],k);
 % DC-link capacitor
 P(a,[5.5 5.5],[4 2.1],k); P(a,[5.5 5.5],[1.9 0],k); P(a,[5.15 5.85],[2.1 2.1],k,1.8); P(a,[5.15 5.85],[1.9 1.9],k,1.8);
-T(a,5.05,2.42,'{\itC}_{dc}',k,'right'); dot(a,5.5,4,k); dot(a,5.5,0,k);
-% three phase legs, outputs and motor
-ym = [2.4 2.0 1.6]; xl = [7 9 11];
+T(a,5.33,2.55,'{\itC}_{dc}',k,'right'); dot(a,5.5,4,k); dot(a,5.5,0,k);
+% three phase legs, motor phase inductance (no separate output filter) and motor
+ym = [2.6 2.0 1.4]; xl = [7 9 11]; xm = 15.6; x0 = 12.7;
 for i = 1:3
     P(a,[1 1]*xl(i),[4 3.55],k); igbt(a,xl(i),3.1,k); P(a,[1 1]*xl(i),[2.65 1.35],k); igbt(a,xl(i),.9,k); P(a,[1 1]*xl(i),[.45 0],k);
-    P(a,[xl(i) 13.9-sqrt(1.25^2-(ym(i)-2)^2)],[1 1]*ym(i),k); dot(a,xl(i),ym(i),k);
+    P(a,[xl(i) x0],[1 1]*ym(i),k); dot(a,xl(i),ym(i),k);
+    for j = 0:3, P(a,x0+.15+.3*j+.15*cos(th),ym(i)+.2*sin(th),k); end
+    P(a,[x0+1.2 xm-sqrt(1.25^2-(ym(i)-2)^2)],[1 1]*ym(i),k);
     if i<3, dot(a,xl(i),4,k); dot(a,xl(i),0,k); end
 end
-rectangle(a,'Position',[12.65 .75 2.5 2.5],'Curvature',1,'FaceColor','w','EdgeColor',k,'LineWidth',1);
-T(a,13.9,2,{'PMSM','{\itL}_d, {\itL}_q'},k);
+rectangle(a,'Position',[xm-1.25 .75 2.5 2.5],'Curvature',1,'FaceColor','w','EdgeColor',k,'LineWidth',1);
+T(a,xm,2,'PMSM',k); T(a,x0+.6,3.55,{'Motor','inductance','{\itL}_d, {\itL}_q'},k);
 % controller
-rectangle(a,'Position',[4.9 -1.95 8.0 .85],'Curvature',.2,'EdgeColor',S.blue,'LineWidth',1.3);
+rectangle(a,'Position',[4.6 -1.95 8.6 .85],'Curvature',.2,'EdgeColor',S.blue,'LineWidth',1.3);
 T(a,8.9,-1.52,'Current control and modulation ({\itf}_{sw}, PWM method)',k);
-arrow(a,[8.9 8.9],[-1.1 -.42],S.blue,.22); arrow(a,[13.9 13.9 12.92],[.75 -1.52 -1.52],S.blue,.22);
+arrow(a,[8.9 8.9],[-1.1 -.42],S.blue,.22); arrow(a,[xm xm 13.22],[.75 -1.52 -1.52],S.blue,.22);
 save_(f,S,'system');
 end
 function a = canvas(f,xl,yl)
@@ -295,4 +297,14 @@ for p = 1:2
         text(a,.12,13,['0.99 ' char(181) 's'],'FontSize',8,'Color',S.ink2); lg(a,h,'east',1); end
 end
 save_(f,S,'pcb');
+end
+
+%% ---------------------------------------------------------------- 12 inverter board, no-load switching
+function fig_switching(S,here)
+w = rd(fullfile(here,'pcb_switching.csv')); f = newfig(S,2.2); t = tiles(f,1,1);
+a = tile(S,t,'',['Time (' char(181) 's)'],'Voltage (V)');
+n = {'node','gate'}; L = {'Switching node','Lower gate'}; C = {S.blue,S.org}; h = gobjects(1,2);
+for k = 1:2, u = w(w.signal==n{k},:); h(k) = plot(a,u.time_us,u.voltage_V,'Color',C{k},'LineWidth',1.3,'DisplayName',L{k}); end
+axis(a,[-20 20 -5 28]); a.YTick = 0:5:25; a.XTick = -20:5:20; lg(a,h,'northeast',1);
+save_(f,S,'pcb_switching');
 end
