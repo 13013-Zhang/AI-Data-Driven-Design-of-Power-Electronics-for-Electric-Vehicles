@@ -54,9 +54,10 @@ flowchart LR
 ## Key results
 
 > [!IMPORTANT]
-> All design results come from simulation. The project's own low-voltage board has only been tested without a load, so it does not validate them.
+> All design results come from simulation. The project's own low-voltage board has only been tested without a load and with a small, unloaded motor, so it does not validate them.
 > - **Junction temperature and THD are not validated.** No comparable published measurements were found.
 > - **The SiC loss at low current is an estimate** calculated from datasheet capacitance, not a measured value.
+> - **A rerun is in progress (30 December 2026).** A controller fault affected the six-step cases with a motor load, including 593 of the 2,975 valid training designs. The numbers and figures below are from before the correction and will be replaced when the rerun is finished. See [Limitations](#limitations).
 
 ### Prediction accuracy
 
@@ -141,7 +142,7 @@ The published tests used different modules and motors, and many values were read
 
 ### First hardware tests
 
-A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been made as a platform for later measurements. So far it has only been tested **without a load**, at 10 kHz switching and 50 Hz output:
+A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been made as a platform for later measurements. The no-load tests used 10 kHz switching and 50 Hz output:
 
 | Bus voltage | Modulation index | Measured line voltage (RMS) | Calculated |
 |---:|---|---|---:|
@@ -152,11 +153,22 @@ A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been
 
 Measured and calculated voltages differ by no more than about 0.3%. The measured dead time is 0.99 µs, against a setting of 1 µs. With a bus of about 23 V, the phase U switching node measured about 28 V peak to peak, including ringing. Phases V and W were checked on the oscilloscope screen, but not recorded.
 
-These tests show that the board produces the intended voltages. A motor, a load and a 48 V bus have not been tested, and efficiency, temperature and THD have not been measured.
+These tests show that the board produces the intended voltages.
 
 ![Phase U switching without a load](EV_Inverter_Sim/report_figures/figures/pcb_switching.png)
 
 <sub>Redrawn from an oscilloscope photo, so small details are approximate.</sub>
+
+**Motor test.** The board now also turns a small GM4108H motor (11 pole pairs):
+
+| Item | Result |
+|---|---|
+| Resistance between motor wires | 9.4 Ω for all three pairs |
+| First run, 12 V bus, 5 Hz, open loop | Smooth rotation. The motor and MOSFETs stayed cool; no temperature was measured. |
+| Speed from the encoder | About 27.3 rpm, equal to the calculated 27.3 rpm |
+| Closed-loop speed control (30, 60 and 90 rpm) | Program written and simulated. No measured speed data have been recorded yet. |
+
+Still to do: a loaded test, a 48 V bus, and measurements of efficiency, temperature and THD.
 
 ### 48 V board simulation
 
@@ -165,7 +177,7 @@ A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/p
 - Without a load at 12 and 24 V, the simulated line voltages are within 0.4% of the measured ones.
 - The switching edges at 24 V do not fully match the measured edges.
 - **The 48 V, motor and load results are simulation only.** They do not validate efficiency, temperature or THD.
-- The motor cases assume that the 11.1 Ω winding resistance is measured between two wires. This has not been checked.
+- The motor cases use 11.1 Ω between two motor wires. The measured value is 9.4 Ω, so these cases will be updated. The current should then be about 15–20% higher.
 
 ![Measured and simulated no-load line voltages](EV_Inverter_Sim/all_figures/48V/noload_measured_vs_simulated.png)
 
@@ -282,7 +294,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - Most component prices are public retail prices, not automotive volume prices. The 1000 V SiC cost is therefore heavily overstated.
 - The added SiC loss at low current is estimated from datasheet capacitance and could be up to about twice as large.
 - Many optimised designs sit close to the 5% THD limit. Because THD is not validated, real hardware might exceed it.
-- With six-step modulation and a motor load, the simulated phase currents have an unexplained DC offset. At 4000 rpm it is about 38 to 79 A, depending on the device. It is up to about 10 A at 10,000 rpm and absent with an RL load. The reported THD excludes it, and six-step is not used in the optimisation.
+- The published six-step results with a motor load contain a false DC offset in the phase currents: about 38 to 79 A at 4000 rpm and up to about 10 A at 10,000 rpm. The cause has been found: the torque-angle control loop was too aggressive and unstable at 4000 rpm. It is a controller fault, not a property of six-step modulation. With the corrected controller, THD at 4000 rpm is about 9.4–9.6% instead of 11.0–17.0%, and loss is about 1–6% lower. Six-step is not used in the optimisation, but it is part of the AI training data, so the AI models and later steps are being rerun.
 - Operating-point weights, the THD limit and the DC-link ripple limit are assumptions, not a certified drive cycle or standard.
 
 ## Roadmap
@@ -295,7 +307,9 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Test how the assumptions affect the results
 - [x] Compare losses with published measurements where suitable data exist
 - [x] Simulate the 48 V board as a low-voltage comparison
-- [ ] Hardware validation at low voltage (12 V and 24 V no-load tests passed; motor, load and 48 V tests still to do)
+- [x] Test the board without a load, and turn a motor in open loop
+- [ ] Finish the rerun with the corrected six-step controller
+- [ ] Hardware validation at low voltage (closed-loop data, load and 48 V tests still to do)
 
 ## Use of AI
 
