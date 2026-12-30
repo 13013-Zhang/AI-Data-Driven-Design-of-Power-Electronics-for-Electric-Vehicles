@@ -22,3 +22,6 @@ Thumbs.db
 # Progress logs of long runs
 EV_Inverter_Sim/results/live/
 EV_Inverter_Sim/results/sens/*.log
+
+# Raw waveform data (about 300 MB); hv_wave_run and wave_run create it again
+EV_Inverter_Sim/all_figures/data/*.mat

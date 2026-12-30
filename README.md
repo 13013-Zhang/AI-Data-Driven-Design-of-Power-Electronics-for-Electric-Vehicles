@@ -158,6 +158,27 @@ These tests show that the board produces the intended voltages. A motor, a load 
 
 <sub>Redrawn from an oscilloscope photo, so small details are approximate.</sub>
 
+### 48 V board simulation
+
+A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/pcb_48V). It was run for 16 cases: no load, a resistive load and a GM4108H motor, with a 12, 24 or 48 V bus.
+
+- Without a load at 12 and 24 V, the simulated line voltages are within 0.4% of the measured ones.
+- The switching edges at 24 V do not fully match the measured edges.
+- **The 48 V, motor and load results are simulation only.** They do not validate efficiency, temperature or THD.
+- The motor cases assume that the 11.1 Ω winding resistance is measured between two wires. This has not been checked.
+
+![Measured and simulated no-load line voltages](EV_Inverter_Sim/all_figures/48V/noload_measured_vs_simulated.png)
+
+<sub>Blue: measured on the board. Orange: simulated. Right: difference in percent.</sub>
+
+### Waveforms
+
+The folder [`all_figures`](EV_Inverter_Sim/all_figures/) contains waveform figures for all 165 high-voltage comparison cases, with the MATLAB programs that draw them. The labels are in Chinese. These waveforms are simulated. The raw waveform data (about 300 MB) are not included, so some commands need the simulations to be run again first; see the notes in that folder.
+
+![Waveforms of five modulation methods](EV_Inverter_Sim/all_figures/high_voltage/compare_modulation.png)
+
+<sub>800 V SiC, 4000 rpm, 150 Nm. Rows: six-step, SPWM, THIPWM, SVPWM and DPWM. Columns: phase currents, phase U leg voltage, phase voltages and line voltage.</sub>
+
 ## Quick start
 
 ### Requirements
@@ -245,6 +266,8 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── literature_check/       Comparison with published measurements
     ├── feedback_experiment/    Extra experiment: retraining with failed designs
     ├── report_figures/         MATLAB program and output for the report figures (11 of 12)
+    ├── pcb_48V/                Circuit-level simulation of the 48 V board
+    ├── all_figures/            Waveform and result figures with their MATLAB programs
     ├── pipeline/               Scripts that rerun the whole workflow
     ├── results/                Data, trained models and figures
     ├── backup_before_E0/       A few earlier result tables, used by comparison scripts
@@ -259,6 +282,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - Most component prices are public retail prices, not automotive volume prices. The 1000 V SiC cost is therefore heavily overstated.
 - The added SiC loss at low current is estimated from datasheet capacitance and could be up to about twice as large.
 - Many optimised designs sit close to the 5% THD limit. Because THD is not validated, real hardware might exceed it.
+- With six-step modulation and a motor load, the simulated phase currents have an unexplained DC offset. At 4000 rpm it is about 38 to 79 A, depending on the device. It is up to about 10 A at 10,000 rpm and absent with an RL load. The reported THD excludes it, and six-step is not used in the optimisation.
 - Operating-point weights, the THD limit and the DC-link ripple limit are assumptions, not a certified drive cycle or standard.
 
 ## Roadmap
@@ -270,6 +294,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Compare with direct-simulation optimisation
 - [x] Test how the assumptions affect the results
 - [x] Compare losses with published measurements where suitable data exist
+- [x] Simulate the 48 V board as a low-voltage comparison
 - [ ] Hardware validation at low voltage (12 V and 24 V no-load tests passed; motor, load and 48 V tests still to do)
 
 ## Use of AI
