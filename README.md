@@ -57,7 +57,7 @@ flowchart LR
 > All design results come from simulation. The project's own low-voltage board has only been tested without a load and with a small, unloaded motor, so it does not validate them.
 > - **Junction temperature and THD are not validated.** No comparable published measurements were found.
 > - **The SiC loss at low current is an estimate** calculated from datasheet capacitance, not a measured value.
-> - **A rerun is in progress (30 December 2026).** A controller fault affected the six-step cases with a motor load, including 593 of the 2,975 valid training designs. The numbers and figures below are from before the correction and will be replaced when the rerun is finished. See [Limitations](#limitations).
+> - **Corrected results are not uploaded yet (31 December 2026).** A controller fault affected the six-step cases with a motor load, including 593 of the 2,975 valid training designs. The numbers and figures below are from before the correction. The rerun is finished, but its results have not been uploaded. See [Limitations](#limitations).
 
 ### Prediction accuracy
 
@@ -150,8 +150,9 @@ A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been
 | 11.57 V | 1.0, SVPWM | 7.066 V (one reading) | 7.09 V |
 | 23.12 V | 0.4 | 5.67, 5.67 and 5.667 V | 5.66 V |
 | 23.17 V | 1.0, SVPWM | 14.16 V (U-V only) | 14.19 V |
+| 23.13 V | 1.0, SVPWM (repeat test) | About 14.14 V for all three | 14.16 V |
 
-Measured and calculated voltages differ by no more than about 0.3%. The measured dead time is 0.99 µs, against a setting of 1 µs. With a bus of about 23 V, the phase U switching node measured about 28 V peak to peak, including ringing. Phases V and W were checked on the oscilloscope screen, but not recorded.
+Measured and calculated voltages in this table differ by no more than about 0.3%. In motor mode at 30 Hz, without a motor connected, the difference was 2.2%. The measured dead time is 0.99 µs, against a setting of 1 µs. With a bus of about 23 V, the phase U switching node measured about 28 V peak to peak, including ringing. Phases V and W were checked on the oscilloscope screen, but not recorded.
 
 These tests show that the board produces the intended voltages.
 
@@ -166,9 +167,19 @@ These tests show that the board produces the intended voltages.
 | Resistance between motor wires | 9.4 Ω for all three pairs |
 | First run, 12 V bus, 5 Hz, open loop | Smooth rotation. The motor and MOSFETs stayed cool; no temperature was measured. |
 | Speed from the encoder | About 27.3 rpm, equal to the calculated 27.3 rpm |
-| Closed-loop speed control (30, 60 and 90 rpm) | Program written and simulated. No measured speed data have been recorded yet. |
 
-Still to do: a loaded test, a 48 V bus, and measurements of efficiency, temperature and THD.
+Closed-loop speed control also works. The table shows results with a 12 V bus and no load:
+
+| Set speed | Measured variation | Measured modulation index |
+|---:|---:|---:|
+| 30 rpm | About ±0.1 rpm | 0.11–0.13 |
+| 60 rpm | About ±0.1 rpm | 0.19–0.20 |
+| 90 rpm | About ±0.1 rpm | 0.26–0.27 |
+
+- **Finger friction at 60 rpm:** the controller raised the modulation index from about 0.21 to its limit of 0.50. Speed stayed above 51 rpm for about 0.8 s, then the rotor was held still. Once turning again, it returned to about 60 rpm in 0.4–0.6 s, with a short overshoot (about 66–86 rpm). The force was not measured, so this does not show how much load the board can drive.
+- **Angle hold:** the rotor reached 0°, 90°, 180° and 270° and settled within ±0.2° of the target, according to the encoder.
+
+Still to do: a motor test on the 24 V bus, a measured load, a 48 V bus, and measurements of efficiency, temperature and THD. The board has no current measurement or over-current protection.
 
 ### 48 V board simulation
 
@@ -294,7 +305,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - Most component prices are public retail prices, not automotive volume prices. The 1000 V SiC cost is therefore heavily overstated.
 - The added SiC loss at low current is estimated from datasheet capacitance and could be up to about twice as large.
 - Many optimised designs sit close to the 5% THD limit. Because THD is not validated, real hardware might exceed it.
-- The published six-step results with a motor load contain a false DC offset in the phase currents: about 38 to 79 A at 4000 rpm and up to about 10 A at 10,000 rpm. The cause has been found: the torque-angle control loop was too aggressive and unstable at 4000 rpm. It is a controller fault, not a property of six-step modulation. With the corrected controller, THD at 4000 rpm is about 9.4–9.6% instead of 11.0–17.0%, and loss is about 1–6% lower. Six-step is not used in the optimisation, but it is part of the AI training data, so the AI models and later steps are being rerun.
+- The published six-step results with a motor load contain a false DC offset in the phase currents: about 38 to 79 A at 4000 rpm and up to about 10 A at 10,000 rpm. The cause has been found: the torque-angle control loop was too aggressive and unstable at 4000 rpm. It is a controller fault, not a property of six-step modulation. With the corrected controller, THD at 4000 rpm is about 9.4–9.6% instead of 11.0–17.0%, and loss is about 1–6% lower. Six-step is not used in the optimisation, but it is part of the AI training data, so the AI models and later steps were rerun. The new results have not been uploaded yet.
 - Operating-point weights, the THD limit and the DC-link ripple limit are assumptions, not a certified drive cycle or standard.
 
 ## Roadmap
@@ -308,8 +319,10 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Compare losses with published measurements where suitable data exist
 - [x] Simulate the 48 V board as a low-voltage comparison
 - [x] Test the board without a load, and turn a motor in open loop
-- [ ] Finish the rerun with the corrected six-step controller
-- [ ] Hardware validation at low voltage (closed-loop data, load and 48 V tests still to do)
+- [x] Finish the rerun with the corrected six-step controller
+- [x] Test closed-loop speed control and angle hold on the board (12 V, no load)
+- [ ] Upload the corrected results
+- [ ] Hardware validation at low voltage (24 V motor, load and 48 V tests still to do)
 
 ## Use of AI
 
