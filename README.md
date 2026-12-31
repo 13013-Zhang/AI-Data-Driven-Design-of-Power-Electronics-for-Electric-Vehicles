@@ -111,7 +111,17 @@ Each method was run from four random starts. The score combines efficiency, volu
 | ANN | 0.391–0.405 | 0.400 | 20,200 | 3,000 once for training, then about 100 per start |
 | Direct simulation | 0.324–0.406 | 0.382 | 840 | 4,200 per start |
 
-Both AI methods have a higher mean score, but the ranges overlap, so AI was not better in every run. With the same number of designs (about 800), the methods score about the same. The AI advantage comes from trying many more designs cheaply, not from a smarter search. For a single optimisation the total time is similar. AI saves time when the search is repeated.
+Both AI methods have a higher mean score, but the ranges overlap, so AI was not better in every run. With the same number of designs (about 800), the methods score about the same. The AI advantage comes from trying many more designs cheaply, not from a smarter search. AI saves time when the search is repeated.
+
+**What if direct simulation gets the same total time?** One longer direct search was run with a seed fixed in advance. AI times include the training data and training.
+
+| Method | Total time for one optimisation | Score | Lowest loss below $1,200 |
+|---|---:|---:|---:|
+| Direct simulation, one long run (2,440 designs) | 2.5 h | **0.413** | 0.96% |
+| GPR, mean of four runs | 2.6 h | 0.406 | **0.83%** |
+| ANN, mean of four runs | 2.3 h | 0.400 | 0.87% |
+
+For a single optimisation, direct simulation is therefore good enough: its score was slightly above the AI average, although the best GPR run reached 0.417. The AI designs below $1,200 had lower losses. AI becomes faster after about three searches. The long search was run only once, so it is not known how much the result depends on the seed. Data: [long_direct](EV_Inverter_Sim/results/opt/long_direct/).
 
 ![AI search compared with direct simulation](EV_Inverter_Sim/results/figures/11_ai_vs_simulation_only.png)
 

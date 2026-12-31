@@ -85,6 +85,7 @@ R = ev_run(ev_case('Vdc',800,'dev','sic1200','mod','SVPWM','fsw',20e3),'A')
 - 数据：重跑了 `main_all.csv` 里 16 个六步方波电机工况、`validate_all.csv` 里的六步方波工况和 3000 个训练设计里的 600 个六步方波设计；AI 训练、优化、核对、敏感性分析和反馈实验全部重做。其他调制方式的仿真结果没有变，直接仿真的优化结果也沿用原来的。
 - 影响：4000 rpm、150 Nm 时六步方波的 THD 从 11%–17% 变为约 9.5%。
 - 并行仿真：`opt/ev_opt_pool.m` 让每个并行进程用自己的编译缓存，避免刚改过模型时报“Cached model compile data may be stale”。
+- 长的直接搜索（种子 5，60 代，2440 个设计，2.47 小时，综合得分 0.413）在 `results/opt/long_direct/`。只跑了一次。
 - 改动前的版本保存在作者电脑的 `backup_before_sixstep_fix/`，也可在 GitHub 历史记录 `1504a9e` 中查看。查原因的过程见 `sixstep_dc_check/README.md`。
 
 ## 小电流开关损耗（2026 年 12 月 25 日加入的改动，全部结果已据此重跑）
