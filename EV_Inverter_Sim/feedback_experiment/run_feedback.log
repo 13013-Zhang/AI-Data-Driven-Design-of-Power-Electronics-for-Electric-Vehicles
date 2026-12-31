@@ -1,18 +1,6 @@
-开始 26-Dec-2026 02:47:38
-Starting parallel pool (parpool) using the 'Processes' profile ...
-Connected to parallel pool with 2 workers.
-Warning: Directory already exists.
-> In set_ainrInfo (line 22)
-In set_autoinheritance_info (line 14)
-In sfprivate (line 15)
-In Simulink.Simulation.internal.DesktopSimHelper
-In Simulink.Simulation.internal.DesktopSimHelper.sim
-In Simulink/SimulationInput/sim
-In ev_run (line 14)
-In ev_design (line 12)
-In ev_point (line 7)
-重新仿真 170 个工况点，有效 170 个，162 s
-[Warning: 'Sigma' value (0.011356) must be greater than 'SigmaLowerBound' value (0.011282) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this
+开始 31-Dec-2026 01:44:33
+重新仿真 310 个工况点，有效 310 个，226 s
+[Warning: 'Sigma' value (0.011274) must be greater than 'SigmaLowerBound' value (0.011179) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this
 constraint.] 
 [> In classreg.learning.gputils.initializeGamma0 (line 13)
 In classreg.learning.impl.GPImpl/estimateThetaHatSigmaHatExact (line 52)
@@ -24,9 +12,10 @@ In classreg.learning/FitTemplate/fit (line 277)
 In RegressionGP.fit (line 148)
 In fitrgp (line 36)
 In run_feedback>fit1 (line 55)
-In run_feedback (line 25)] 
-GPR loss 重新训练 83 s
-[Warning: 'Sigma' value (0.0096586) must be greater than 'SigmaLowerBound' value (0.0096278) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this
+In run_feedback (line 25)
+In r_fb (line 3)] 
+GPR loss 重新训练 80 s
+[Warning: 'Sigma' value (0.0094904) must be greater than 'SigmaLowerBound' value (0.0094724) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this
 constraint.] 
 [> In classreg.learning.gputils.initializeGamma0 (line 13)
 In classreg.learning.impl.GPImpl/estimateThetaHatSigmaHatExact (line 52)
@@ -38,9 +27,10 @@ In classreg.learning/FitTemplate/fit (line 277)
 In RegressionGP.fit (line 148)
 In fitrgp (line 36)
 In run_feedback>fit1 (line 55)
-In run_feedback (line 25)] 
-GPR TjT 重新训练 57 s
-[Warning: 'Sigma' value (0.010842) must be greater than 'SigmaLowerBound' value (0.010864) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this
+In run_feedback (line 25)
+In r_fb (line 3)] 
+GPR TjT 重新训练 54 s
+[Warning: 'Sigma' value (0.010621) must be greater than 'SigmaLowerBound' value (0.010669) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this
 constraint.] 
 [> In classreg.learning.gputils.initializeGamma0 (line 13)
 In classreg.learning.impl.GPImpl/estimateThetaHatSigmaHatExact (line 52)
@@ -52,79 +42,90 @@ In classreg.learning/FitTemplate/fit (line 277)
 In RegressionGP.fit (line 148)
 In fitrgp (line 36)
 In run_feedback>fit1 (line 55)
-In run_feedback (line 25)] 
-GPR TjD 重新训练 76 s
-GPR THDi 重新训练 45 s
-GPR IcapRms 重新训练 131 s
-GPR dVdcPct 重新训练 87 s
-ANN loss 重新训练 43 s
-ANN TjT 重新训练 23 s
-ANN TjD 重新训练 22 s
-ANN THDi 重新训练 34 s
-ANN IcapRms 重新训练 23 s
-ANN dVdcPct 重新训练 41 s
+In run_feedback (line 25)
+In r_fb (line 3)] 
+GPR TjD 重新训练 65 s
+GPR THDi 重新训练 66 s
+[Warning: 'Sigma' value (0.0081402) must be greater than 'SigmaLowerBound' value (0.0081581) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this
+constraint.] 
+[> In classreg.learning.gputils.initializeGamma0 (line 13)
+In classreg.learning.impl.GPImpl/estimateThetaHatSigmaHatExact (line 52)
+In classreg.learning.impl.GPImpl/doFitMethodExact (line 7)
+In classreg.learning.impl.GPImpl/doFit (line 33)
+In classreg.learning.impl.GPImpl.make (line 193)
+In RegressionGP (line 116)
+In classreg.learning/FitTemplate/fit (line 277)
+In RegressionGP.fit (line 148)
+In fitrgp (line 36)
+In run_feedback>fit1 (line 55)
+In run_feedback (line 25)
+In r_fb (line 3)] 
+GPR IcapRms 重新训练 74 s
+GPR dVdcPct 重新训练 53 s
+ANN loss 重新训练 15 s
+ANN TjT 重新训练 4 s
+ANN TjD 重新训练 4 s
+ANN THDi 重新训练 4 s
+ANN IcapRms 重新训练 4 s
+ANN dVdcPct 重新训练 14 s
       model        target        n       MAE       MaxErr       R2   
     _________    ___________    ___    ________    _______    _______
 
-    {'GPR'  }    {'loss'   }    447    0.051091     1.7284    0.99737
-    {'GPR'  }    {'TjT'    }    447     0.35936     5.7474    0.99911
-    {'GPR'  }    {'TjD'    }    447     0.36122     8.0098    0.99857
-    {'GPR'  }    {'THDi'   }    447     0.17431     7.5054    0.99316
-    {'GPR'  }    {'IcapRms'}    447      1.7904     24.808    0.99549
-    {'GPR'  }    {'dVdcPct'}    447    0.040403     0.6577    0.98164
-    {'GPRfb'}    {'loss'   }    447    0.051299     1.7929     0.9973
-    {'GPRfb'}    {'TjT'    }    447     0.35832     5.8088    0.99911
-    {'GPRfb'}    {'TjD'    }    447     0.35906     8.0465    0.99858
-    {'GPRfb'}    {'THDi'   }    447     0.17104     7.4486    0.99342
-    {'GPRfb'}    {'IcapRms'}    447      1.7381     29.703    0.99559
-    {'GPRfb'}    {'dVdcPct'}    447    0.040938    0.74324    0.98044
-    {'ANN'  }    {'loss'   }    447    0.053826     1.0308    0.99786
-    {'ANN'  }    {'TjT'    }    447     0.39026     8.2047    0.99894
-    {'ANN'  }    {'TjD'    }    447     0.41623     11.003     0.9983
-    {'ANN'  }    {'THDi'   }    447     0.23831     8.5254    0.98361
-    {'ANN'  }    {'IcapRms'}    447      1.2421     14.169    0.99791
-    {'ANN'  }    {'dVdcPct'}    447     0.04063    0.78526    0.97933
-    {'ANNfb'}    {'loss'   }    447    0.056482     1.0702    0.99741
-    {'ANNfb'}    {'TjT'    }    447     0.39845     9.7659    0.99884
-    {'ANNfb'}    {'TjD'    }    447     0.37656     7.2454    0.99841
-    {'ANNfb'}    {'THDi'   }    447     0.21515     8.5773    0.98724
-    {'ANNfb'}    {'IcapRms'}    447      1.3985     46.216    0.99601
-    {'ANNfb'}    {'dVdcPct'}    447    0.040293     0.8909    0.98023
+    {'GPR'  }    {'loss'   }    447    0.050769      1.513    0.99767
+    {'GPR'  }    {'TjT'    }    447     0.35919     5.7903    0.99912
+    {'GPR'  }    {'TjD'    }    447     0.36292     8.0736    0.99855
+    {'GPR'  }    {'THDi'   }    447    0.088462     5.5257    0.99729
+    {'GPR'  }    {'IcapRms'}    447      1.8062     25.878    0.99538
+    {'GPR'  }    {'dVdcPct'}    447    0.031177    0.47729    0.98898
+    {'GPRfb'}    {'loss'   }    447    0.050716     1.5088    0.99765
+    {'GPRfb'}    {'TjT'    }    447       0.358     5.8083    0.99911
+    {'GPRfb'}    {'TjD'    }    447     0.35953     8.0447    0.99857
+    {'GPRfb'}    {'THDi'   }    447     0.09059     5.6318    0.99719
+    {'GPRfb'}    {'IcapRms'}    447      1.7989     32.815    0.99523
+    {'GPRfb'}    {'dVdcPct'}    447    0.032247    0.41458    0.98895
+    {'ANN'  }    {'loss'   }    447    0.057296     1.2703     0.9975
+    {'ANN'  }    {'TjT'    }    447     0.38611     7.5228    0.99896
+    {'ANN'  }    {'TjD'    }    447     0.38332     12.263    0.99845
+    {'ANN'  }    {'THDi'   }    447     0.13439     4.1866    0.99467
+    {'ANN'  }    {'IcapRms'}    447      1.8052     44.412    0.99379
+    {'ANN'  }    {'dVdcPct'}    447    0.030853    0.65448      0.989
+    {'ANNfb'}    {'loss'   }    447    0.061526     1.0904    0.99713
+    {'ANNfb'}    {'TjT'    }    447     0.36024     8.7275     0.9991
+    {'ANNfb'}    {'TjD'    }    447      0.4087     11.084    0.99802
+    {'ANNfb'}    {'THDi'   }    447     0.15042      7.225    0.99089
+    {'ANNfb'}    {'IcapRms'}    447      1.9355      39.35    0.99359
+    {'ANNfb'}    {'dVdcPct'}    447    0.032075    0.52559    0.98748
 
-优化 GPR_m6_s1 216 s
-优化 GPRfb_fb_s1 187 s
+优化 GPR_m6_s1 76 s
+优化 GPRfb_fb_s1 79 s
 优化 ANN_m6_s1 11 s
-优化 ANNfb_fb_s1 11 s
-优化 GPR_m6_s2 122 s
-优化 GPRfb_fb_s2 123 s
-优化 ANN_m6_s2 53 s
-优化 ANNfb_fb_s2 16 s
-优化 GPR_m6_s3 75 s
-优化 GPRfb_fb_s3 119 s
-优化 ANN_m6_s3 13 s
-优化 ANNfb_fb_s3 22 s
-优化 GPR_m6_s4 119 s
-优化 GPRfb_fb_s4 101 s
-优化 ANN_m6_s4 11 s
-优化 ANNfb_fb_s4 48 s
-Starting parallel pool (parpool) using the 'Processes' profile ...
-IdleTimeout has been reached.
-Parallel pool using the 'Processes' profile is shutting down.
-Connected to parallel pool with 2 workers.
-核对 20 个设计用时 94 s，合格 19 个；效率误差平均 0.021，最大 0.088 个百分点
-核对 20 个设计用时 75 s，合格 20 个；效率误差平均 0.011，最大 0.023 个百分点
-核对 20 个设计用时 78 s，合格 18 个；效率误差平均 0.017，最大 0.044 个百分点
-核对 20 个设计用时 88 s，合格 20 个；效率误差平均 0.013，最大 0.045 个百分点
-核对 20 个设计用时 206 s，合格 20 个；效率误差平均 0.025，最大 0.086 个百分点
-核对 20 个设计用时 79 s，合格 19 个；效率误差平均 0.012，最大 0.037 个百分点
-核对 20 个设计用时 93 s，合格 16 个；效率误差平均 0.025，最大 0.056 个百分点
-核对 20 个设计用时 102 s，合格 16 个；效率误差平均 0.009，最大 0.045 个百分点
-核对 20 个设计用时 80 s，合格 20 个；效率误差平均 0.024，最大 0.090 个百分点
-核对 20 个设计用时 82 s，合格 20 个；效率误差平均 0.011，最大 0.023 个百分点
-核对 20 个设计用时 74 s，合格 16 个；效率误差平均 0.015，最大 0.045 个百分点
-核对 20 个设计用时 82 s，合格 18 个；效率误差平均 0.012，最大 0.040 个百分点
-核对 20 个设计用时 80 s，合格 20 个；效率误差平均 0.028，最大 0.104 个百分点
-核对 20 个设计用时 78 s，合格 20 个；效率误差平均 0.013，最大 0.034 个百分点
-核对 20 个设计用时 74 s，合格 16 个；效率误差平均 0.018，最大 0.054 个百分点
-核对 20 个设计用时 122 s，合格 20 个；效率误差平均 0.008，最大 0.059 个百分点
-全部完成 26-Dec-2026 03:48:28
+优化 ANNfb_fb_s1 10 s
+优化 GPR_m6_s2 69 s
+优化 GPRfb_fb_s2 77 s
+优化 ANN_m6_s2 10 s
+优化 ANNfb_fb_s2 10 s
+优化 GPR_m6_s3 68 s
+优化 GPRfb_fb_s3 82 s
+优化 ANN_m6_s3 11 s
+优化 ANNfb_fb_s3 10 s
+优化 GPR_m6_s4 69 s
+优化 GPRfb_fb_s4 86 s
+优化 ANN_m6_s4 12 s
+优化 ANNfb_fb_s4 13 s
+核对 20 个设计用时 89 s，合格 20 个；效率误差平均 0.022，最大 0.066 个百分点
+核对 20 个设计用时 68 s，合格 20 个；效率误差平均 0.008，最大 0.021 个百分点
+核对 20 个设计用时 70 s，合格 17 个；效率误差平均 0.014，最大 0.035 个百分点
+核对 20 个设计用时 71 s，合格 16 个；效率误差平均 0.017，最大 0.057 个百分点
+核对 20 个设计用时 70 s，合格 19 个；效率误差平均 0.033，最大 0.080 个百分点
+核对 20 个设计用时 69 s，合格 20 个；效率误差平均 0.007，最大 0.047 个百分点
+核对 20 个设计用时 73 s，合格 11 个；效率误差平均 0.019，最大 0.055 个百分点
+核对 20 个设计用时 79 s，合格 19 个；效率误差平均 0.008，最大 0.035 个百分点
+核对 20 个设计用时 110 s，合格 20 个；效率误差平均 0.028，最大 0.087 个百分点
+核对 20 个设计用时 91 s，合格 20 个；效率误差平均 0.009，最大 0.020 个百分点
+核对 20 个设计用时 75 s，合格 10 个；效率误差平均 0.014，最大 0.043 个百分点
+核对 20 个设计用时 72 s，合格 17 个；效率误差平均 0.013，最大 0.038 个百分点
+核对 20 个设计用时 72 s，合格 20 个；效率误差平均 0.021，最大 0.070 个百分点
+核对 20 个设计用时 67 s，合格 20 个；效率误差平均 0.010，最大 0.023 个百分点
+核对 20 个设计用时 66 s，合格 9 个；效率误差平均 0.017，最大 0.034 个百分点
+核对 20 个设计用时 69 s，合格 19 个；效率误差平均 0.007，最大 0.025 个百分点
+全部完成 31-Dec-2026 02:27:39

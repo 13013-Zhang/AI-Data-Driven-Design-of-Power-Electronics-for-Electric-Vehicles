@@ -57,7 +57,6 @@ flowchart LR
 > All design results come from simulation. The project's own low-voltage board has only been tested without a load and with a small, unloaded motor, so it does not validate them.
 > - **Junction temperature and THD are not validated.** No comparable published measurements were found.
 > - **The SiC loss at low current is an estimate** calculated from datasheet capacitance, not a measured value.
-> - **Corrected results are not uploaded yet (31 December 2026).** A controller fault affected the six-step cases with a motor load, including 593 of the 2,975 valid training designs. The numbers and figures below are from before the correction. The rerun is finished, but its results have not been uploaded. See [Limitations](#limitations).
 
 ### Prediction accuracy
 
@@ -65,10 +64,10 @@ Mean absolute error on 447 designs that were not used for training:
 
 | Quantity | ANN | GPR | Random forest |
 |---|---:|---:|---:|
-| Efficiency (percentage points) | 0.054 | **0.051** | 0.429 |
-| Transistor junction temperature (°C) | 0.39 | **0.36** | 4.34 |
-| Current distortion, THD (percentage points) | 0.24 | **0.17** | 0.84 |
-| Capacitor ripple current (A) | **1.24** | 1.79 | 7.04 |
+| Efficiency (percentage points) | 0.057 | **0.051** | 0.430 |
+| Transistor junction temperature (°C) | 0.39 | **0.36** | 4.33 |
+| Current distortion, THD (percentage points) | 0.13 | **0.09** | 0.83 |
+| Capacitor ripple current (A) | 1.81 | 1.81 | 7.04 |
 | Overheated or overloaded designs found (out of 18) | 17 | **18** | 13 |
 
 These errors compare AI with simulation, not with real hardware. Only ANN and GPR are used in the optimisation.
@@ -81,26 +80,26 @@ The cheapest design found for each device that still meets every limit when simu
 
 | Platform | Device | Modulation | Switching frequency | Weighted efficiency | Inverter volume | Inverter cost |
 |---|---|---|---:|---:|---:|---:|
-| 400 V | Si IGBT | SVPWM | 16.9 kHz | 96.74% | 3.89 L | $764 |
-| 400 V | SiC MOSFET | DPWM | 16.7 kHz | 99.04% | 3.89 L | $1,059 |
-| 800 V | Si IGBT | THIPWM | 14.8 kHz | 96.68% | 3.55 L | $967 |
-| 800 V | SiC MOSFET | DPWM | 16.9 kHz | 99.17% | 3.55 L | $1,131 |
+| 400 V | Si IGBT | SVPWM | 17.5 kHz | 96.66% | 3.89 L | $764 |
+| 400 V | SiC MOSFET | DPWM | 17.2 kHz | 99.03% | 3.89 L | $1,059 |
+| 800 V | Si IGBT | THIPWM | 14.6 kHz | 96.70% | 3.55 L | $967 |
+| 800 V | SiC MOSFET | DPWM | 17.2 kHz | 99.16% | 3.55 L | $1,131 |
 
 - SiC is clearly more efficient, while the Si IGBT designs cost less. Costs are estimates for comparison, mostly based on retail prices.
 - The 0.13-point gap between 800 V and 400 V SiC is smaller than the model's own uncertainty, so it does not show that 800 V is better.
-- In the main check, **143 of 177** AI-selected designs met every limit: 81 of 87 from GPR and 62 of 90 from ANN. All 34 failures were Si IGBT designs with THD slightly above the 5% limit (5.30% at most). AI-selected designs therefore still need a final simulation.
+- In the main check, **117 of 179** AI-selected designs met every limit: 82 of 89 from GPR, but only 35 of 90 from ANN. All 62 failures were Si IGBT designs with THD slightly above the 5% limit (5.41% at most). AI-selected designs therefore still need a final simulation.
 
 ### Can the failed designs improve the AI?
 
-As an extra experiment, the 34 failed designs were added to the training data and the optimisation was repeated. Designs that met every limit when simulated, from four random starts with 20 designs each:
+As an extra experiment, the 62 failed designs were added to the training data and the optimisation was repeated. Designs that met every limit when simulated, from four random starts with 20 designs each:
 
 | Method | GPR | ANN |
 |---|---:|---:|
-| Original models, 3% THD safety margin | 75 of 80 | 53 of 80 |
-| Original models, 6% THD safety margin | 79 of 80 | 66 of 80 |
-| Retrained with the failed designs, 3% margin | 79 of 80 | 74 of 80 |
+| Original models, 3% THD safety margin | 73 of 80 | 30 of 80 |
+| Original models, 6% THD safety margin | 79 of 80 | 47 of 80 |
+| Retrained with the failed designs, 3% margin | 80 of 80 | 71 of 80 |
 
-For GPR, a larger margin works just as well as retraining. For ANN, retraining passed more designs, but four random starts can only show a trend. See the [experiment folder](EV_Inverter_Sim/feedback_experiment/).
+For GPR, a larger margin works almost as well as retraining. For ANN, retraining passed many more designs. Only four random starts were used. See the [experiment folder](EV_Inverter_Sim/feedback_experiment/).
 
 ### AI search compared with direct simulation
 
@@ -108,11 +107,11 @@ Each method was run from four random starts. The score combines efficiency, volu
 
 | Method | Score range | Mean score | Designs tried per start | Simulations |
 |---|---:|---:|---:|---|
-| GPR | 0.409–0.420 | **0.415** | 20,200 | 3,000 once for training, then about 100 per start |
-| ANN | 0.407–0.416 | 0.410 | 20,200 | 3,000 once for training, then about 100 per start |
+| GPR | 0.401–0.417 | **0.406** | 20,200 | 3,000 once for training, then about 100 per start |
+| ANN | 0.391–0.405 | 0.400 | 20,200 | 3,000 once for training, then about 100 per start |
 | Direct simulation | 0.324–0.406 | 0.382 | 840 | 4,200 per start |
 
-With the same number of designs (about 800), the methods score about the same. The AI advantage comes from trying many more designs cheaply, not from a smarter search. For a single optimisation the total time is similar. AI saves time when the search is repeated.
+Both AI methods have a higher mean score, but the ranges overlap, so AI was not better in every run. With the same number of designs (about 800), the methods score about the same. The AI advantage comes from trying many more designs cheaply, not from a smarter search. For a single optimisation the total time is similar. AI saves time when the search is repeated.
 
 ![AI search compared with direct simulation](EV_Inverter_Sim/results/figures/11_ai_vs_simulation_only.png)
 
@@ -126,7 +125,7 @@ SiC designs are more efficient than Si IGBT designs in all 20 cases tested. Si I
 
 | Check | Result |
 |---|---|
-| Model A against Model B, 35 cases | Within 0.022 percentage points in efficiency and 0.40 °C in junction temperature. They share the same controller and loss data, so this checks the implementation only. |
+| Model A against Model B, 35 cases | Within 0.026 percentage points in efficiency and 0.41 °C in junction temperature. They share the same controller and loss data, so this checks the implementation only. |
 | Efficiency at 420 V against a [published measured map](https://doi.org/10.3390/en15197025) | Within 0.72 percentage points at 21 points read from the chart |
 | IGBT loss method at 700 V against [published measurements](https://doi.org/10.1109/TTE.2023.3300669) | Within about 8% when the paper's device data are used |
 | SiC loss at low current | Was too low, so a loss term estimated from datasheet capacitance was added and the affected results were rerun. SiC efficiency falls by 0.05 points on average and by up to 2.08 points at low power ([figure](EV_Inverter_Sim/results/figures/10_low_current_loss_effect.png)). |
@@ -142,7 +141,7 @@ The published tests used different modules and motors, and many values were read
 
 ### First hardware tests
 
-A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been made as a platform for later measurements. The no-load tests used 10 kHz switching and 50 Hz output:
+A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been made as a platform for later measurements. The author made the PCB with reference to the open-source project [Three-phase inverter based on UCC21520 (基于UCC21520的三相逆变器)](https://oshwhub.com/bnnbnn/project_dbbpudvy) by bnnbnn, which is licensed under GPL 3.0. The no-load tests used 10 kHz switching and 50 Hz output:
 
 | Bus voltage | Modulation index | Measured line voltage (RMS) | Calculated |
 |---:|---|---|---:|
@@ -176,7 +175,12 @@ Closed-loop speed control also works. The table shows results with a 12 V bus an
 | 60 rpm | About ±0.1 rpm | 0.19–0.20 |
 | 90 rpm | About ±0.1 rpm | 0.26–0.27 |
 
-- **Finger friction at 60 rpm:** the controller raised the modulation index from about 0.21 to its limit of 0.50. Speed stayed above 51 rpm for about 0.8 s, then the rotor was held still. Once turning again, it returned to about 60 rpm in 0.4–0.6 s, with a short overshoot (about 66–86 rpm). The force was not measured, so this does not show how much load the board can drive.
+- **Finger friction at 60 rpm:** the controller raised the modulation index from about 0.21 to its limit of 0.50. Speed stayed above 51 rpm for about 0.8 s, then the rotor was held still. Once turning again, it returned to about 60 rpm in 0.4–0.6 s, with a short overshoot (about 66–86 rpm). The force was not measured, so this does not show how much load the board can drive. In open loop, the index stays fixed and the rotor stops suddenly.
+
+![Motor braked by hand in closed and open loop](EV_Inverter_Sim/report_figures/figures/pcb_motor.png)
+
+<sub>Two separate tests with a 12 V bus. Values were read from video of the display every 0.2 s.</sub>
+
 - **Angle hold:** the rotor reached 0°, 90°, 180° and 270° and settled within ±0.2° of the target, according to the encoder.
 
 Still to do: a motor test on the 24 V bus, a measured load, a 48 V bus, and measurements of efficiency, temperature and THD. The board has no current measurement or over-current protection.
@@ -257,7 +261,7 @@ The repository already includes the dataset and trained models, so you can start
 | 6. Sensitivity study | `ev_sens_run`, then `ev_sens_verify` | `results/sens/verify.csv` |
 | 7. Redraw figures | `python run/plot_tables.py` | `results/figures/` |
 
-Steps 1 and 2 skip work that is already saved. To rebuild from scratch, first move the existing dataset parts or trained models elsewhere. Steps 3, 4, 6 and 7 can overwrite the listed results. On the author's PC, training took about 77 minutes for GPR, 56 for ANN and 8 for random forest. Rerunning everything with the two scripts in `pipeline/` takes about 8 hours.
+Steps 1 and 2 skip work that is already saved. To rebuild from scratch, first move the existing dataset parts or trained models elsewhere. Steps 3, 4, 6 and 7 can overwrite the listed results. On the author's PC, training took about 48 minutes for GPR, 30 for ANN and 5 for random forest. Rerunning everything with the two scripts in `pipeline/` takes about 8 hours.
 
 ## Design problem
 
@@ -288,7 +292,8 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── sens/                   Sensitivity study
     ├── literature_check/       Comparison with published measurements
     ├── feedback_experiment/    Extra experiment: retraining with failed designs
-    ├── report_figures/         MATLAB program and output for the report figures (11 of 12)
+    ├── sixstep_dc_check/       How the six-step controller fault was found
+    ├── report_figures/         MATLAB program and output for the report figures (12 of 13)
     ├── pcb_48V/                Circuit-level simulation of the 48 V board
     ├── all_figures/            Waveform and result figures with their MATLAB programs
     ├── pipeline/               Scripts that rerun the whole workflow
@@ -305,7 +310,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - Most component prices are public retail prices, not automotive volume prices. The 1000 V SiC cost is therefore heavily overstated.
 - The added SiC loss at low current is estimated from datasheet capacitance and could be up to about twice as large.
 - Many optimised designs sit close to the 5% THD limit. Because THD is not validated, real hardware might exceed it.
-- The published six-step results with a motor load contain a false DC offset in the phase currents: about 38 to 79 A at 4000 rpm and up to about 10 A at 10,000 rpm. The cause has been found: the torque-angle control loop was too aggressive and unstable at 4000 rpm. It is a controller fault, not a property of six-step modulation. With the corrected controller, THD at 4000 rpm is about 9.4–9.6% instead of 11.0–17.0%, and loss is about 1–6% lower. Six-step is not used in the optimisation, but it is part of the AI training data, so the AI models and later steps were rerun. The new results have not been uploaded yet.
+- An earlier version contained a false DC offset in the six-step motor currents. The torque-angle control loop was unstable at 4000 rpm. This was a controller fault, not a property of six-step modulation. It was corrected on 31 December 2026, and all affected data, AI models and later steps were rerun. THD at 4000 rpm fell from 11.0–17.0% to about 9.5%. See the [notes (Chinese)](EV_Inverter_Sim/sixstep_dc_check/README.md).
 - Operating-point weights, the THD limit and the DC-link ripple limit are assumptions, not a certified drive cycle or standard.
 
 ## Roadmap
@@ -321,7 +326,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Test the board without a load, and turn a motor in open loop
 - [x] Finish the rerun with the corrected six-step controller
 - [x] Test closed-loop speed control and angle hold on the board (12 V, no load)
-- [ ] Upload the corrected results
+- [x] Upload the corrected results
 - [ ] Hardware validation at low voltage (24 V motor, load and 48 V tests still to do)
 
 ## Use of AI

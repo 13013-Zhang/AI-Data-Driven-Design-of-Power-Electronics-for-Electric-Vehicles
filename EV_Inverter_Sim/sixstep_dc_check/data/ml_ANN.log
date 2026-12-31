@@ -1,0 +1,14 @@
+ANN loss 49s
+ANN TjT 25s
+ANN THDi 45s
+ANN IcapRms 25s
+ANN dVdcPct 46s
+     model       target      nNonSix    MAE_all_official    MAE_six_official    MAE_nonsix_official    MAE_nonsix_without_six    optDesign_meanChange    optDesign_maxChange
+    _______    __________    _______    ________________    ________________    ___________________    ______________________    ____________________    ___________________
+
+    {'ANN'}    {'eff'   }      357          0.053826             0.01779              0.06291                   0.0645                 0.065083                0.74306      
+    {'ANN'}    {'TjT'   }      357           0.39026             0.16273              0.44763                  0.41423                  0.29726                 2.6425      
+    {'ANN'}    {'THD'   }      357           0.23831             0.73889              0.11211                 0.089322                 0.038938                0.20321      
+    {'ANN'}    {'Icap'  }      357            1.2421             0.99068               1.3055                    1.126                   1.0576                 9.1635      
+    {'ANN'}    {'ripple'}      357           0.04063            0.083651             0.029785                 0.027845                 0.021947                0.18317      
+

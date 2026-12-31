@@ -12,7 +12,7 @@ if P.pmsm>0
     if P.mod==1                                  % 六步：幅值固定，用角度调节转矩
         T=1.5*P.p*(P.lam*iq+(P.Ld-P.Lq)*id*iq);
         Tr=1.5*P.p*(P.lam*P.iqref+(P.Ld-P.Lq)*P.idref*P.iqref);
-        dl=dl+150*P.Tc*(Tr-T)/P.Tmax;
+        dl=dl+P.kdl*P.Tc*(Tr-T);                 % 增益见 ev_params：太大时电流的直流分量会发散
         u=zeros(3,1);
     else
         ed=P.idref-id; eq=P.iqref-iq;

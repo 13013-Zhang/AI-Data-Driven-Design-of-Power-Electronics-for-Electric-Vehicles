@@ -15,7 +15,7 @@ S = style(); S.out = out; R = fullfile(root,'results');
 fig_system(S); fig_framework(S); fig_references(S);
 fig_literature(S, fullfile(root,'literature_check'));
 fig_modulation(S,R); fig_convergence(S,R); fig_thd(S,R);
-fig_feedback(S,R,fb); fig_cost(S,R); fig_sensitivity(S,R); fig_pcb(S,here); fig_switching(S,here);
+fig_feedback(S,R,fb); fig_cost(S,R); fig_sensitivity(S,R); fig_pcb(S,here); fig_switching(S,here); fig_motor(S,here);
 fprintf('All figures written to %s\n', out);
 end
 
@@ -227,8 +227,8 @@ for j = 1:2
     for k = 1:4, w = u(u.dev==S.id{k} & u.ok==1,:); h(k) = dev(a,S,k,w.THDAI,w.THDsim,'none',4.5); end
     w = u(u.dev=="igbt750" & u.ok==0,:); h(5) = plot(a,[NaN;w.THDAI],[NaN;w.THDsim],'x','Color',S.red,'MarkerSize',6,'LineWidth',1.3,'DisplayName','Failed, 400 V');
     w = u(u.dev~="igbt750" & u.ok==0,:); h(6) = plot(a,[NaN;w.THDAI],[NaN;w.THDsim],'+','Color',S.red,'MarkerSize',7,'LineWidth',1.3,'DisplayName','Failed, 800 V');
-    axis(a,[3.8 5.05 3.8 5.4]);
-    if j==1, note(a,S,3.82,5.0,'5 % limit','left'); note(a,S,4.84,3.81,'3 % margin','right'); toplegend(t,h,3); else, a.YTickLabel = []; end
+    axis(a,[4.2 5.05 4.2 5.5]);
+    if j==1, note(a,S,4.22,5.0,'5 % limit','left'); note(a,S,4.84,4.21,'3 % margin','right'); toplegend(t,h,3); else, a.YTickLabel = []; end
 end
 save_(f,S,'thd_check');
 end
@@ -252,7 +252,7 @@ for i = 1:6
 end
 L = {'Original','6 %\newlinemargin','Retrained'};
 for a = [a1 a2], set(a,'XTick',X,'XTickLabel',[L L],'XGrid','off','XLim',[.4 7.2],'XTickLabelRotation',0); a.XAxis.FontSize = 7; end
-ylim(a1,[0 92]); ylim(a2,[-9 10.5]); lg(a2,h,'southwest',2);
+ylim(a1,[0 92]); ylim(a2,[-9 13]); lg(a2,h,'southwest',2);
 for a = [a1 a2], yl = ylim(a); for k = 1:2, text(a,X(3*k-1),yl(1)-.155*diff(yl),K{k},'FontWeight','bold','HorizontalAlignment','center','VerticalAlignment','top','Color',S.ink); end, end
 save_(f,S,'feedback');
 end
@@ -265,7 +265,7 @@ yline(a,98,':','Color',S.grey,'LineWidth',1,'Alpha',1); note(a,S,760,98.01,'98 %
 for k = 1:4, u = p(p.dev==S.id{k},:); x = u.cost+u.costMotor; h(k) = dev(a,S,k,x,u.effSim,'none',5); [c,i] = min(x);
     off = {[-14 -.0],[-14 0],[-8 .2],[12 .2]}; al = {'right','right','center','center'}; o = off{k};
     text(a,c+o(1),u.effSim(i)+o(2),sprintf('$%.0f',c),'HorizontalAlignment',al{k},'FontSize',8,'Color',S.ink); fprintf('    %s cheapest $%.0f, %.2f %%\n',S.id{k},c,u.effSim(i)); end
-axis(a,[690 1450 96 99.8]); lg(a,h,'southeast',1); save_(f,S,'cost_efficiency');
+axis(a,[690 1450 95.2 99.8]); lg(a,h,'southeast',1); save_(f,S,'cost_efficiency');
 end
 
 %% ---------------------------------------------------------------- 10 sensitivity
@@ -309,4 +309,17 @@ n = {'node','gate'}; L = {'Switching node','Lower gate'}; C = {S.blue,S.org}; h 
 for k = 1:2, u = w(w.signal==n{k},:); h(k) = plot(a,u.time_us,u.voltage_V,'Color',C{k},'LineWidth',1.3,'DisplayName',L{k}); end
 axis(a,[-20 20 -5 28]); a.YTick = 0:5:25; a.XTick = -20:5:20; lg(a,h,'northeast',1);
 save_(f,S,'pcb_switching');
+end
+
+%% ---------------------------------------------------------------- 13 inverter board, motor braked by hand
+function fig_motor(S,here)
+w = rd(fullfile(here,'pcb_motor.csv')); f = newfig(S,2.4); t = tiles(f,1,2);
+P = {'speed','M'}; tt = {'(a) Speed','(b) Modulation index'}; yl = {'Speed (rpm)','Modulation index'}; ax = {[-1.3 1.1 0 100],[-1.3 1.1 0 .6]};
+m = {'closed','open'}; L = {'Closed loop, 60 rpm','Open loop, 10 Hz'}; C = {S.blue,S.org}; ls = {'-','--'}; mk = {'o','s'};
+for p = 1:2
+    a = tile(S,t,tt{p},'Time (s)',yl{p}); h = gobjects(1,2);
+    for k = 1:2, u = w(strcmp(w.panel,P{p}) & strcmp(w.mode,m{k}),:); h(k) = plot(a,u.time_s,u.value,[ls{k} mk{k}],'Color',C{k},'MarkerFaceColor',C{k},'MarkerSize',3.5,'LineWidth',1.3,'DisplayName',L{k}); end
+    axis(a,ax{p}); a.XTick = -1:.5:1;
+end
+toplegend(t,h,2); save_(f,S,'pcb_motor');
 end

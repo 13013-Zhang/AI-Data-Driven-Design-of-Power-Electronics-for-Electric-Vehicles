@@ -1,5 +1,5 @@
 function run_feedback()
-%RUN_FEEDBACK  补充实验：把 34 个核对不合格的设计加入训练，看重新优化后合格率能否提高
+%RUN_FEEDBACK  补充实验：把 全部核对不合格的设计加入训练，看重新优化后合格率能否提高
 % 三种做法，优化设置、随机种子和抽样方法都相同：
 %   base   原模型，THD 余量 3%（已有结果，见 results/opt/verify_v2.csv）
 %   m6     原模型，THD 余量 6%（只加大余量，不加数据，用来对照）
@@ -10,7 +10,7 @@ diary(fullfile(root,'run_feedback.log')); done=onCleanup(@()diary('off')); fprin
 %% 1. 重新仿真 34 个不合格设计，取得每个工况的数据
 f=fullfile(root,'results','feedback_points.csv'); Q=ev_opt_problem(2);
 if ~isfile(f)
-    V=rd(fullfile(r,'verify_v2.csv')); V=V(V.ok==0,1:7); assert(height(V)==34); p=size(Q.pts,1); W=V(repelem((1:34)',p),:); W.speed=repmat(Q.pts(:,1),34,1); W.torque=repmat(Q.pts(:,2),34,1);
+    V=rd(fullfile(r,'verify_v2.csv')); V=V(V.ok==0,1:7); p=size(Q.pts,1); W=V(repelem((1:height(V))',p),:); W.speed=repmat(Q.pts(:,1),height(V),1); W.torque=repmat(Q.pts(:,2),height(V),1);
     ev_opt_pool(2); q=table2struct(W); n=height(W); Y=nan(n,9); t=tic;
     parfor k=1:n, R=ev_point(q(k)); if R.ok&&R.valid, Y(k,:)=[R.Ploss R.Pout R.TjT R.TjD R.THDi R.IcapRms R.dVdcPct R.volume R.cost]; end, end
     W=[W array2table(Y,'VariableNames',{'Ploss','Pout','TjT','TjD','THDi','IcapRms','dVdcPct','volume','cost'})]; writetable(W,f); fprintf('重新仿真 %d 个工况点，有效 %d 个，%.0f s\n',n,nnz(~isnan(Y(:,1))),toc(t));

@@ -1,5 +1,5 @@
 model,nTest,infeasible,caught,missed,falseAlarm
-ANN,447,18,17,1,1
+ANN,447,18,17,1,0
 GPR,447,18,18,0,0
-RF,447,18,13,5,2
+RF,447,18,13,5,1
 Linear,447,18,9,9,1

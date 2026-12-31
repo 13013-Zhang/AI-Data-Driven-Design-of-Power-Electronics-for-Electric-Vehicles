@@ -16,6 +16,6 @@ for k=1:size(L,1)
     save(f,'y','Ts','f1','Tc','name','model','C','R'); clear o y
     fprintf('%s %s：效率 %.2f%%，THD %.2f%%，用时 %.0f 秒\n',id,name,R.eff,R.THDi,toc(t0));
 end
-T=table; L=hv_cases; for k=1:size(L,1), f=fullfile(d,['hv_' L{k,1} '.mat']); if isfile(f), S=load(f,'R'); r=struct2table(rmfield(S.R,'msg'),'AsArray',true); r.id=string(L{k,1}); T=[T;movevars(r,'id','Before',1)]; end, end %#ok<AGROW>
+T=table; L=hv_cases; for k=1:size(L,1), f=fullfile(d,['hv_' L{k,1} '.mat']); if isfile(f), S=load(f,'R'); r=struct2table(rmfield(S.R,intersect(fieldnames(S.R),{'msg','x0','dcMax','dlt'})),'AsArray',true); r.id=string(L{k,1}); T=[T;movevars(r,'id','Before',1)]; end, end %#ok<AGROW>
 writetable(T,fullfile(d,'hv_metrics.csv'));
 end

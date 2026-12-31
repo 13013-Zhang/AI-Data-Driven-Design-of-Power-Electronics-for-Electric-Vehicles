@@ -7,7 +7,7 @@ for k=part:nparts:numel(L)
     try
         R=ev_run(C,'A');
         if strcmp(set,'validate') && R.ok
-            CB=ev_case(L{k}{:},'nSettle',ev_settle(L{k}{:}),'nMeas',1,'maxTjIter',1); Tj=[R.TjT R.TjD]; RA=ev_run(CB,'A',Tj); RB=ev_run(CB,'B',Tj); rows={RA,RB};
+            CB=ev_case(L{k}{:},'nSettle',ev_settle(L{k}{:}),'nMeas',1,'maxTjIter',1); if isfield(R,'x0'), CB.x0=R.x0; end, Tj=[R.TjT R.TjD]; RA=ev_run(CB,'A',Tj); RB=ev_run(CB,'B',Tj); rows={RA,RB};
         else, rows={R}; end
     catch e, R=struct('model','A','Vdc',C.Vdc,'dev',C.dev,'mod',C.mod,'load',C.load,'fsw',C.fsw,'speed',C.speed,'torque',C.torque,'ok',false,'msg',e.message); rows={R};
     end

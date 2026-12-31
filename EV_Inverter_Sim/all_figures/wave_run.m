@@ -10,7 +10,7 @@ for k=1:height(T)
     f=fullfile(d,T.id(k)+".mat"); if isfile(f), continue, end, a=T.args{k}; C=ev_case(a{:}); t0=tic; Simulink.sdi.clear;
     try
     if T.set(k)=="validate"      % 与 ev_sweep 相同：先求稳态结温，再用同样的短仿真跑两个模型
-        R=ev_run(C,'A'); Tj=[R.TjT R.TjD]; C=ev_case(a{:},'nSettle',ev_settle(a{:}),'nMeas',1,'maxTjIter',1); [R,o]=ev_run(C,'A',Tj); W=pack(R,o,C); clear o; [R,o]=ev_run(C,'B',Tj); W(2)=pack(R,o,C); clear o
+        R=ev_run(C,'A'); Tj=[R.TjT R.TjD]; C=ev_case(a{:},'nSettle',ev_settle(a{:}),'nMeas',1,'maxTjIter',1); if isfield(R,'x0'), C.x0=R.x0; end, [R,o]=ev_run(C,'A',Tj); W=pack(R,o,C); clear o; [R,o]=ev_run(C,'B',Tj); W(2)=pack(R,o,C); clear o
     else
         W=[]; for q=1:numel(old), M=matfile(fullfile(d,old(q).name)); if strcmp(M.model,'A')&&isequal(M.C,C), W=struct('y',M.y,'Ts',M.Ts,'f1',M.f1,'C',C,'R',M.R); break, end, end      % 以前跑过同样的工况，直接用
         if isempty(W), [R,o]=ev_run(C,'A'); W=pack(R,o,C); clear o, end

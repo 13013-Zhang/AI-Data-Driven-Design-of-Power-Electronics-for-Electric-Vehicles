@@ -1,0 +1,26 @@
+[Warning: 'Sigma' value (0.0071778) must be greater than 'SigmaLowerBound' value (0.0073319) by at least 0.001. fitrgp resets 'Sigma' to a value that complies with this constraint.] 
+[> In classreg.learning.gputils.initializeGamma0 (line 13)
+In classreg.learning.impl.GPImpl/estimateThetaHatSigmaHatExact (line 52)
+In classreg.learning.impl.GPImpl/doFitMethodExact (line 7)
+In classreg.learning.impl.GPImpl/doFit (line 33)
+In classreg.learning.impl.GPImpl.make (line 193)
+In RegressionGP (line 116)
+In classreg.learning/FitTemplate/fit (line 277)
+In RegressionGP.fit (line 148)
+In fitrgp (line 36)
+In exp_ml>fit1 (line 23)
+In exp_ml (line 7)] 
+GPR loss 83s
+GPR TjT 71s
+GPR THDi 55s
+GPR IcapRms 53s
+GPR dVdcPct 53s
+     model       target      nNonSix    MAE_all_official    MAE_six_official    MAE_nonsix_official    MAE_nonsix_without_six    optDesign_meanChange    optDesign_maxChange
+    _______    __________    _______    ________________    ________________    ___________________    ______________________    ____________________    ___________________
+
+    {'GPR'}    {'eff'   }      357          0.051091            0.035071              0.05513                 0.050405                 0.018451               0.076136      
+    {'GPR'}    {'TjT'   }      357           0.35936            0.093741              0.42632                   0.4156                 0.044987                0.21585      
+    {'GPR'}    {'THD'   }      357           0.17431              0.5684             0.074957                 0.074359                 0.015887               0.084448      
+    {'GPR'}    {'Icap'  }      357            1.7904              1.1489               1.9521                   1.5077                   1.0435                  10.13      
+    {'GPR'}    {'ripple'}      357          0.040403             0.07381             0.031981                 0.027775                 0.011679                0.12031      
+
