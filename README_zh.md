@@ -22,7 +22,7 @@
   <a href="#局限">局限</a>
 </p>
 
-![优化得到的最佳设计](EV_Inverter_Sim/results/figures/09_best_designs_v2.png)
+![优化得到的最佳设计](EV_Inverter_Sim/results/figures/zh/09_best_designs_v2.png)
 
 <p align="center"><sub>用 GPR 搜索得到的最佳设计。图中的效率是 AI 预测值，其中一部分已重新仿真核对，结果见下文。</sub></p>
 
@@ -72,7 +72,7 @@ flowchart LR
 
 这里比较的是 AI 和仿真，不是 AI 和实物。优化只使用 ANN 和 GPR。
 
-![预测精度](EV_Inverter_Sim/results/figures/06_ai_accuracy.png)
+![预测精度](EV_Inverter_Sim/results/figures/zh/06_ai_accuracy.png)
 
 ### 经过仿真核对的设计
 
@@ -123,13 +123,13 @@ flowchart LR
 
 所以只优化一次时，直接仿真就够用：它的得分略高于 AI 的平均值，不过 GPR 最好的一次达到 0.417。在 $1,200 以内，AI 找到的设计损耗更低。大约优化满 3 次以后，AI 才更快。长搜索只跑了一次，换一个随机种子会差多少还不知道。数据见 [long_direct](EV_Inverter_Sim/results/opt/long_direct/)。
 
-![AI 搜索与直接仿真对比](EV_Inverter_Sim/results/figures/11_ai_vs_simulation_only.png)
+![AI 搜索与直接仿真对比](EV_Inverter_Sim/results/figures/zh/11_ai_vs_simulation_only.png)
 
 ### 假设改变后，结论还成立吗？
 
 在测试的 20 种情况里，SiC 的效率都高于 Si IGBT。Si IGBT 通常更便宜；但如果 SiC 模块降到半价，最优设计里就只剩 800 V SiC。影响最大的是 THD 上限、电压上升时间限值和 SiC 价格。
 
-![改变假设的影响](EV_Inverter_Sim/results/figures/12_sensitivity.png)
+![改变假设的影响](EV_Inverter_Sim/results/figures/zh/12_sensitivity.png)
 
 ### 模型有多可信？
 
@@ -145,9 +145,9 @@ flowchart LR
 
 这些公开测试用的模块和电机与本项目不同，不少数值是从图上估读的。上面的模型数字都来自更新后的模型，用 Python 版的模型 A 重算；在 56 个工况中，它与 Simulink 的损耗最多差 4.1%。这些对比只支持损耗模型的一部分，不能说明整个模型已经验证。详见[对比说明](EV_Inverter_Sim/literature_check/Literature_Comparison_Notes.md)。
 
-![模型与公开实测对比](EV_Inverter_Sim/literature_check/comparison.png)
+![模型与公开实测对比](EV_Inverter_Sim/literature_check/zh/comparison.png)
 
-![模型 A 和模型 B 对比](EV_Inverter_Sim/results/figures/04_modelA_vs_modelB.png)
+![模型 A 和模型 B 对比](EV_Inverter_Sim/results/figures/zh/04_modelA_vs_modelB.png)
 
 ### 首次硬件测试
 
@@ -165,9 +165,27 @@ flowchart LR
 
 这些测试说明电路板能输出预期的电压。
 
-![U 相空载开关波形](EV_Inverter_Sim/report_figures/figures/pcb_switching.png)
+![U 相空载开关波形](EV_Inverter_Sim/report_figures/figures/zh/pcb_switching.png)
 
 <sub>按示波器照片重画，细节是近似的。</sub>
+
+**示波器测试。** 12 V 供电（实测 11.55 V），不接电机和负载，记录 U、V 两相电压，再与电路板仿真比较。表中是滤波前的线电压，谐波算到 100 kHz。
+
+| 调制度 | 基波有效值，实测 / 仿真 | 电压 THD，实测 / 仿真 | 推算的电流 THD，用实测 / 仿真电压 |
+|---|---:|---:|---:|
+| 1.00，SVPWM | 7.04 / 7.07 V | 65.3% / 64.8% | 1.52% / 1.52% |
+| 0.40，SVPWM | 2.82 / 2.83 V | 153.5% / 152.6% | 2.49% / 2.47% |
+| 0.40，SPWM | 2.82 / 2.83 V | 153.7% / 152.8% | 2.52% / 2.50% |
+| 0.90，SPWM | 6.34 / 6.36 V | 76.0% / 75.3% | 1.86% / 1.83% |
+
+- 示波器两个通道的增益相差约 1%，所以只能说实测和仿真在约 1% 的测量误差内一致。
+- **没有测量电流。** 电流 THD 是用电压推算的，按电机直接接桥臂、不经过滤波来算。每相电感 2 mH 是假设，每相电阻取实测线间电阻的一半。
+- 电压 THD 很高，是因为滤波前的电压是一串开关脉冲。
+- 这项测试只检查 12 V 空载时的输出电压，不能证明带载 THD、损耗、温度或高压模型。
+
+![示波器实测和仿真](EV_Inverter_Sim/all_figures/scope/measured_summary.png)
+
+<sub>蓝色来自示波器实测，橙色来自仿真。波形和频谱图在 [`scope`](EV_Inverter_Sim/all_figures/scope)，数据在 [`results_scope`](EV_Inverter_Sim/pcb_48V/results_scope)。</sub>
 
 **电机测试。** 电路板现在也能带动一台 GM4108H 小电机（11 对极）：
 
@@ -187,13 +205,13 @@ flowchart LR
 
 - **60 rpm 时用手指摩擦转子：** 控制器把调制比从约 0.21 升到上限 0.50，约 0.8 秒内转速保持在 51 rpm 以上，之后转子被按停。重新转动后约 0.4–0.6 秒回到 60 rpm 附近，有短暂过冲（约 66–86 rpm）。手指的力没有测量，不能说明电路板的带载能力。开环时调制比固定不变，转子会突然停住。
 
-![闭环和开环时用手摩擦转子](EV_Inverter_Sim/report_figures/figures/pcb_motor.png)
+![闭环和开环时用手摩擦转子](EV_Inverter_Sim/report_figures/figures/zh/pcb_motor.png)
 
 <sub>两次单独的测试，12 V 母线。数值由录像中的屏幕每 0.2 秒读一次。</sub>
 
 - **角度保持：** 0°、90°、180°、270° 都能到达，停稳后误差在 ±0.2° 以内（以编码器读数为准）。
 
-还没做：24 V 母线带电机、可测量的负载、48 V 母线，以及效率、温度和 THD 的测量。电路板没有电流检测，也没有过流保护。
+还没做：24 V 母线带电机、可测量的负载、48 V 母线，以及效率、温度和电流 THD 的测量。电路板没有电流检测，也没有过流保护。
 
 ### 12、24、48 V 电路板仿真
 
@@ -215,13 +233,15 @@ flowchart LR
 
 ![空载线电压：实测和仿真](EV_Inverter_Sim/all_figures/3V/noload_measured_vs_simulated.png)
 
+<sub>左图蓝色为实测，橙色为仿真；右图是两者相差的百分比。</sub>
+
 ![三种母线电压的仿真结果](EV_Inverter_Sim/all_figures/3V/three_voltages_summary.png)
 
-<sub>全部波形图在 [`all_figures/3V`](EV_Inverter_Sim/all_figures/3V)，10 个 Simulink 模型的截图在 [`model_screenshots`](EV_Inverter_Sim/all_figures/model_screenshots)。</sub>
+<sub>蓝色 12 V，橙色 24 V，绿色 48 V。全部波形图在 [`all_figures/3V`](EV_Inverter_Sim/all_figures/3V)，10 个 Simulink 模型的截图在 [`model_screenshots`](EV_Inverter_Sim/all_figures/model_screenshots)。</sub>
 
 ### 波形图
 
-[`all_figures`](EV_Inverter_Sim/all_figures/) 里有全部 165 个高压对比工况的波形图，以及画图用的 MATLAB 程序。这些波形都是仿真结果。原始波形数据约 300 MB，没有上传，所以有些命令要先重新仿真才能用，见该文件夹里的说明。
+[`all_figures`](EV_Inverter_Sim/all_figures/) 里有全部 165 个高压对比工况的波形图，以及画图用的 MATLAB 程序。英文版的图在 `en/` 文件夹。这些波形都是仿真结果。原始波形数据约 300 MB，没有上传，所以有些命令要先重新仿真才能用，见该文件夹里的说明。
 
 ![五种调制方式的波形](EV_Inverter_Sim/all_figures/high_voltage/compare_modulation.png)
 
@@ -314,7 +334,7 @@ R = ev_run(C,'A')   % 效率、损耗、THD 和结温
     ├── sixstep_dc_check/       查找六步方波控制器问题的过程
     ├── report_figures/         报告图的 MATLAB 画图程序和图片（13 张中的 12 张）
     ├── pcb_48V/                电路板的电路级仿真（12、24、48 V）
-    ├── all_figures/            波形图、结果图和 MATLAB 画图程序
+    ├── all_figures/            波形图、结果图和 MATLAB 画图程序（英文图在 en/）
     ├── pipeline/               从头重跑全部流程的脚本
     ├── results/                数据、训练好的模型和图
     ├── backup_before_E0/       少量改动前的结果表，供对比脚本使用
@@ -347,6 +367,7 @@ R = ev_run(C,'A')   % 效率、损耗、THD 和结温
 - [x] 用实测电机电阻在 12、24、48 V 下重跑电路板仿真
 - [x] 在电路板上测试速度闭环和角度保持（12 V，空载）
 - [x] 上传修正后的结果
+- [x] 12 V 空载输出电压和频谱与电路板仿真对比
 - [ ] 低压硬件验证（24 V 带电机、带载和 48 V 测试还没做）
 
 ## AI 的使用

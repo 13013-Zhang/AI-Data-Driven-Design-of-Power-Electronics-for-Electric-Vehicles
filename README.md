@@ -169,6 +169,24 @@ These tests show that the board produces the intended voltages.
 
 <sub>Redrawn from an oscilloscope photo, so small details are approximate.</sub>
 
+**Oscilloscope test.** The voltages of phases U and V were recorded with a 12 V supply (11.55 V measured), without a motor or load, and compared with the board simulation. The table uses the line voltage before the output filter and harmonics up to 100 kHz.
+
+| Modulation index | Fundamental (RMS), measured / simulated | Voltage THD, measured / simulated | Calculated current THD, from measured / simulated voltage |
+|---|---:|---:|---:|
+| 1.00, SVPWM | 7.04 / 7.07 V | 65.3% / 64.8% | 1.52% / 1.52% |
+| 0.40, SVPWM | 2.82 / 2.83 V | 153.5% / 152.6% | 2.49% / 2.47% |
+| 0.40, SPWM | 2.82 / 2.83 V | 153.7% / 152.8% | 2.52% / 2.50% |
+| 0.90, SPWM | 6.34 / 6.36 V | 76.0% / 75.3% | 1.86% / 1.83% |
+
+- Measurement and simulation agree within the measurement uncertainty of about 1%, because the two oscilloscope channels differ in gain by about 1%.
+- **No current was measured.** The current THD is calculated from the voltage, as if the motor were connected directly to the bridge without the filter. It assumes an inductance of 2 mH per phase and uses half the measured resistance between motor wires.
+- The voltage THD is high because this voltage is a train of switching pulses before the filter.
+- This test checks the no-load output voltage at 12 V only. It does not validate THD under load, losses, temperature or the high-voltage models.
+
+![Oscilloscope measurements compared with simulation](EV_Inverter_Sim/all_figures/en/scope/measured_summary.png)
+
+<sub>Blue: from the oscilloscope. Orange: from simulation. Waveforms and spectra are in [`en/scope`](EV_Inverter_Sim/all_figures/en/scope), and the data are in [`results_scope`](EV_Inverter_Sim/pcb_48V/results_scope).</sub>
+
 **Motor test.** The board now also turns a small GM4108H motor (11 pole pairs):
 
 | Item | Result |
@@ -193,7 +211,7 @@ Closed-loop speed control also works. The table shows results with a 12 V bus an
 
 - **Angle hold:** the rotor reached 0°, 90°, 180° and 270° and settled within ±0.2° of the target, according to the encoder.
 
-Still to do: a motor test on the 24 V bus, a measured load, a 48 V bus, and measurements of efficiency, temperature and THD. The board has no current measurement or over-current protection.
+Still to do: a motor test on the 24 V bus, a measured load, a 48 V bus, and measurements of efficiency, temperature and current THD. The board has no current measurement or over-current protection.
 
 ### Board simulation at 12, 24 and 48 V
 
@@ -213,19 +231,19 @@ A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/p
 - **The 24 V motor, 48 V and load results are simulation only.** They do not validate efficiency, temperature or THD.
 - The control program must be changed before a motor is connected at 48 V. With the present settings the winding loss would be about 22 W at 30 Hz.
 
-![Measured and simulated no-load line voltages](EV_Inverter_Sim/all_figures/3V/noload_measured_vs_simulated.png)
+![Measured and simulated no-load line voltages](EV_Inverter_Sim/all_figures/en/3V/noload_measured_vs_simulated.png)
 
-![Simulated results at three bus voltages](EV_Inverter_Sim/all_figures/3V/three_voltages_summary.png)
+<sub>Blue bars on the left: measured on the board. Orange bars: simulated. Right: difference in percent.</sub>
 
-<sub>In the second figure, blue is 12 V, orange is 24 V and green is 48 V. Labels are in Chinese. All waveforms are in [`all_figures/3V`](EV_Inverter_Sim/all_figures/3V), and screenshots of all 10 Simulink models are in [`model_screenshots`](EV_Inverter_Sim/all_figures/model_screenshots).</sub>
+![Simulated results at three bus voltages](EV_Inverter_Sim/all_figures/en/3V/three_voltages_summary.png)
 
-<sub>Blue: measured on the board. Orange: simulated. Right: difference in percent.</sub>
+<sub>Blue: 12 V. Orange: 24 V. Green: 48 V. All waveforms are in [`en/3V`](EV_Inverter_Sim/all_figures/en/3V). Screenshots of the Simulink models are in [`en/model_screenshots`](EV_Inverter_Sim/all_figures/en/model_screenshots).</sub>
 
 ### Waveforms
 
-The folder [`all_figures`](EV_Inverter_Sim/all_figures/) contains waveform figures for all 165 high-voltage comparison cases, with the MATLAB programs that draw them. The labels are in Chinese. These waveforms are simulated. The raw waveform data (about 300 MB) are not included, so some commands need the simulations to be run again first; see the notes in that folder.
+The folder [`all_figures/en`](EV_Inverter_Sim/all_figures/en/) contains waveform figures for all 165 high-voltage comparison cases, with English labels. The same figures with Chinese labels and the MATLAB programs are in the parent folder. These waveforms are simulated. The raw waveform data (about 300 MB) are not included, so some commands need the simulations to be run again first; see the notes in that folder.
 
-![Waveforms of five modulation methods](EV_Inverter_Sim/all_figures/high_voltage/compare_modulation.png)
+![Waveforms of five modulation methods](EV_Inverter_Sim/all_figures/en/high_voltage/compare_modulation.png)
 
 <sub>800 V SiC, 4000 rpm, 150 Nm. Rows: six-step, SPWM, THIPWM, SVPWM and DPWM. Columns: phase currents, phase U leg voltage, phase voltages and line voltage.</sub>
 
@@ -318,7 +336,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── sixstep_dc_check/       How the six-step controller fault was found
     ├── report_figures/         MATLAB program and output for the report figures (12 of 13)
     ├── pcb_48V/                Circuit-level simulation of the board (12, 24, 48 V)
-    ├── all_figures/            Waveform and result figures with their MATLAB programs
+    ├── all_figures/            Waveform and result figures with their MATLAB programs (English in en/)
     ├── pipeline/               Scripts that rerun the whole workflow
     ├── results/                Data, trained models and figures
     ├── backup_before_E0/       A few earlier result tables, used by comparison scripts
@@ -351,6 +369,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Rerun the board simulation with the measured motor resistance at 12, 24 and 48 V
 - [x] Test closed-loop speed control and angle hold on the board (12 V, no load)
 - [x] Upload the corrected results
+- [x] Compare the no-load output voltage and its spectrum with the board simulation (12 V)
 - [ ] Hardware validation at low voltage (24 V motor, load and 48 V tests still to do)
 
 ## Use of AI

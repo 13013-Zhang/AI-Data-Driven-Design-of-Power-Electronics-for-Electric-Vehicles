@@ -13,3 +13,4 @@ make_figures
 - `pcb_waveforms.csv` 是按示波器照片描点得到的，不是示波器直接导出的数据。只包含一相的栅极信号，测量时没有接母线。 / Traced from oscilloscope photos, not exported from the oscilloscope. It covers the gate signals of one phase, measured with the bus off.
 - `pcb_switching.csv` 也是按示波器照片描点得到的：U 相开关节点和下管栅极，空载，母线约 23 V。 / Also traced from an oscilloscope photo: switching node and lower gate of phase U, without a load, bus about 23 V.
 - `pcb_motor.csv` 是从录像中的屏幕读出的转速和调制比：12 V 母线，用手摩擦转子，每 0.2 秒一点。 / Speed and modulation index read from video of the display, every 0.2 s: 12 V bus, rotor braked by hand.
+- `figures/` 里的图是英文的。`make_figures_zh` 把其中两张画成中文版，存到 `figures/zh/`，供中文首页使用。 / The figures are in English. `make_figures_zh` draws Chinese versions of two of them for the Chinese home page.

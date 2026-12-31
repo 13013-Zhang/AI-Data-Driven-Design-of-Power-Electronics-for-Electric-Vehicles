@@ -181,7 +181,7 @@ R = ev_design('sic1200',4,'fsw',10e3,'speed',4000,'torque',320);   % 4 = 母线�
 `lane_a.m`（数据、训练、优化、直接仿真）和 `lane_b.m`（对比工况、模型 B 复核、敏感性分析）在两个 MATLAB 里同时运行，中断后会接着做，合计约 8 小时。`ev_live` 显示实时进度。
 
 ## 数据表格对应的图
-`python run/plot_tables.py` 重画 `results/figures/` 里的 12 张图；其余的图沿用原来的位置。`ev_live` 可实时查看本轮计算进度。
+`python run/plot_tables.py` 重画 `results/figures/` 里的 12 张图；其余的图沿用原来的位置。这些图是英文的；GitHub 中文首页用到的几张有中文版，在 `results/figures/zh/`、`literature_check/zh/` 和 `report_figures/figures/zh/`，用 `run/plot_zh.py` 和 `report_figures/make_figures_zh.m` 重画。所有图的中英文对照在 `all_figures/figure_language_pairs.csv`。`ev_live` 可实时查看本轮计算进度。
 
 | 数据表 | 图 |
 |---|---|

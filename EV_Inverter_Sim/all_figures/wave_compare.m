@@ -16,7 +16,7 @@ for m=unique(M.mod,'stable')', for o=1:3, q=M(M.mod==m&M.op==O(o)&M.Vdc>48,:); g
 for v=unique(M.dev,'stable')', q=M(M.dev==v&M.mod=="SVPWM",:); go(d,sprintf('operating_%s_SVPWM',v),q.id,sprintf('%g V %s，SVPWM：3 种工况',q.Vdc(1),v)); end
 F=T(T.set=="fsw",:); for v=unique(F.dev,'stable')', q=[F(F.dev==v,:);M(M.dev==v&M.mod=="SVPWM"&M.op=="4000rpm",:)]; q=sortrows(q,'fsw'); go(d,sprintf('fsw_%s',v),q.id,sprintf('%g V %s，SVPWM，4000 rpm，150 Nm：6 种开关频率',q.Vdc(1),v)); end
 end
-function go(d,n,ids,s), if ~isfile(fullfile(d,[n '.png'])), af('save',draw(ids,s),d,n); end, end
+function go(d,n,ids,s), if ~isfile(fullfile(af('dir',d),[n '.png'])), af('save',draw(ids,s),d,n); end, end
 function f=draw(ids,s)
 c=af('col'); n=numel(ids); K=cell(1,n); for k=1:n, K{k}=wave_load(ids(k)); end
 % 只把真正不同的参数写进每列标题

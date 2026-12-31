@@ -2,7 +2,7 @@
 
 本文件夹记录查找原因的过程。之后控制器已修正，正式数据、模型和 AI 结果都已重做（2026-12-31），最终数字以上一级的 `results` 为准。仿真波形数据（`data/*.mat`）没有放到 GitHub，可以用这里的程序重新生成。
 
-**English:** How the cause of the false DC offset was found. The controller has since been corrected and all affected results were rerun; the final numbers are in `../results`.
+**English:** How the cause of the false DC offset was found. The controller has since been corrected and all affected results were rerun; the final numbers are in `../results`. Figures in English: `cause_en.png` and `modulation_compare_en.png`.
 
 ## 原因
 六步方波的电压幅值固定，控制器只能靠调节电压角度来控制转矩（`blocks/fcn_controller.m` 第 11 到 16 行，积分增益 150）。
@@ -25,14 +25,14 @@
 
 ## 重算方法
 角度固定，微调到平均转矩等于指令，等直流分量衰减后统计 4 个周期。结温迭代、损耗和 THD 的算法与正式结果相同。
-16 个工况的前后对比在 `compare.csv`，图在 `cause.png` 和 `modulation_compare.png`。
+16 个工况的前后对比在 `compare.csv`，图在 `cause.png` 和 `modulation_compare.png`；英文版是 `cause_en.png` 和 `modulation_compare_en.png`。
 
 ## 训练数据
 2975 个有效设计中有 593 个是六步方波。抽查 36 个：损耗平均差 0.7 %（最大 2.2 %），效率最多差 0.04 个百分点，THD 平均差 0.6、最大差 2.3 个百分点。
 没有重算全部 593 个。去掉全部六步方波后重新训练，结果在 `data/ml_GPR.csv` 和 `data/ml_ANN.csv`。
 
 ## 程序
-`dc_sim` 长时间仿真；`exp1`、`exp2` 原因实验；`fix_run`、`exp3` 重算；`exp_b` 模型 B；`exp_ds` 抽查训练数据；`exp_ml` 重新训练；`summary.py` 汇总和画图。
+`dc_sim` 长时间仿真；`exp1`、`exp2` 原因实验；`fix_run`、`exp3` 重算；`exp_b` 模型 B；`exp_ds` 抽查训练数据；`exp_ml` 重新训练；`summary.py` 汇总和画图；`summary_en.py` 画英文版，用的是本机 `backup_before_sixstep_fix` 里修正前的数据，没有这个文件夹就不能重画。
 
 ## 后续（2026-12-31）
 修正已经用到正式模型，六步方波数据、AI、优化和 report 全部重做并替换。这里的结果是当时的检查记录；正式数据以 `results` 为准。

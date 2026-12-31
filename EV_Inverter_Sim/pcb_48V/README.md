@@ -45,6 +45,10 @@
 
 **English:** `results_3V` holds the summary tables and spectra for the same cases at 12, 24 and 48 V. The raw waveforms are not included. The motor flux and friction were fitted to the 12 V closed-loop measurements, so the 12 V motor results are not an independent check. There is no motor measurement at 24 or 48 V.
 
+示波器实测和 12 V 空载仿真的比较在 `results_scope`，先看里面的 `README.md`；图由 `all_figures/fig_scope.m` 画。
+
+**English:** `results_scope` compares oscilloscope measurements with the simulation at 12 V without a load.
+
 ## 电路来源 / Source of the circuit
 
 模型按这块板的原理图搭建。原理图由作者仿照 bnnbnn 的开源项目[“基于UCC21520的三相逆变器”](https://oshwhub.com/bnnbnn/project_dbbpudvy)（GPL 3.0）绘制，PCB 由作者自己制作。
