@@ -197,7 +197,7 @@ Still to do: a motor test on the 24 V bus, a measured load, a 48 V bus, and meas
 
 ### Board simulation at 12, 24 and 48 V
 
-A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/pcb_48V). The same set of cases was run at all three bus voltages, without a load, with resistors and with a GM4108H motor (29 cases). Another 16 cases cover further 24 and 48 V settings.
+A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/pcb_48V). The same set of cases was run at all three bus voltages, without a load, with resistors and with a GM4108H motor (29 cases). Another 16 cases come from the first study of the board.
 
 | Simulated result (motor cases: present program, no mechanical load) | 12 V | 24 V | 48 V |
 |---|---:|---:|---:|
