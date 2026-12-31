@@ -5,7 +5,7 @@ f=[dir(fullfile(r,'models','*.slx'));dir(fullfile(r,'pcb_48V','*.slx'))];
 for k=1:numel(f)
     m=erase(f(k).name,'.slx'); load_system(fullfile(f(k).folder,f(k).name)); s=find_system(m,'LookUnderMasks','none','BlockType','SubSystem'); s=[{m};s(strcmp(get_param(s,'Mask'),'off')&strcmp(get_param(s,'SFBlockType'),'NONE'))];
     for j=1:numel(s)
-        if j==1, n='00_顶层'; else, n=sprintf('%02d_%s',j-1,regexprep(strtrim(regexprep(extractAfter(s{j},[m '/']),'\s*\(.*?\)|\n',' ')),'[^\w\-]+','_')); end
+        if j==1, n='00_Top_Level'; else, n=sprintf('%02d_%s',j-1,regexprep(strtrim(regexprep(extractAfter(s{j},[m '/']),'\s*\(.*?\)|\n',' ')),'[^\w\-]+','_')); n=strrep(n,'桥臂','Leg'); end
         print(['-s' s{j}],'-dpng','-r220',fullfile(d,[m '__' n '.png'])); fprintf('%s | %s\n',m,n);
     end
     fprintf('dirty=%s\n',get_param(m,'Dirty')); close_system(m,0);

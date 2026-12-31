@@ -143,7 +143,7 @@ SiC designs are more efficient than Si IGBT designs in all 20 cases tested. Si I
 | SiC loss at medium current and 700 V | Too high: about 10–60% above the [measured values](https://doi.org/10.1109/TTE.2023.3300669) from 50 to 150 A, even with the paper's device data |
 | Junction temperature and THD | **Not validated**: no comparable measurements found |
 
-The published tests used different modules and motors, and many values were read from charts. All model values above come from the updated model, recalculated with a Python version of Model A that stays within 4.1% of the Simulink loss in 56 cases. This comparison supports parts of the loss model only; it does not validate the whole model. Details are in the [comparison notes (Chinese)](EV_Inverter_Sim/literature_check/文献对比说明.md).
+The published tests used different modules and motors, and many values were read from charts. All model values above come from the updated model, recalculated with a Python version of Model A that stays within 4.1% of the Simulink loss in 56 cases. This comparison supports parts of the loss model only; it does not validate the whole model. Details are in the [comparison notes (Chinese)](EV_Inverter_Sim/literature_check/Literature_Comparison_Notes.md).
 
 ![Model compared with published measurements](EV_Inverter_Sim/literature_check/comparison.png)
 

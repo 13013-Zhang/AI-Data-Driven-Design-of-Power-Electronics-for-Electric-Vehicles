@@ -76,7 +76,7 @@ R = ev_run(ev_case('Vdc',800,'dev','sic1200','mod','SVPWM','fsw',20e3),'A')
 8. `igbt1700` 是工业模块，不适合 10 kHz，结果只作对照。
 
 9. SiC 的小电流开关损耗（`D.E0`，见 `config/ev_devices.m`）由手册的输出电容估算，不是实测值。
-10. 没有实物验证。与公开论文对比时，400 V 效率吻合；SiC 在小电流时仍可能偏低；THD 和结温没有找到可比的实测（见 `literature_check/文献对比说明.md`）。
+10. 没有实物验证。与公开论文对比时，400 V 效率吻合；SiC 在小电流时仍可能偏低；THD 和结温没有找到可比的实测（见 `literature_check/Literature_Comparison_Notes.md`）。
 
 ## 六步方波控制的修正（2026 年 12 月 30 到 31 日，相关结果已全部重跑）
 
@@ -91,7 +91,7 @@ R = ev_run(ev_case('Vdc',800,'dev','sic1200','mod','SVPWM','fsw',20e3),'A')
 ## 小电流开关损耗（2026 年 12 月 25 日加入的改动，全部结果已据此重跑）
 
 - 原因：SiC 芯片的输出电容每次开通都要放电，电流接近 0 时仍有损耗，原来的模型漏掉了这一项。
-- 做法：三种 SiC 的开通能量加上 `E0·max(0, 1 − I/I1)`，I1 是手册曲线的第一个电流点；IGBT 和 Si MOSFET 不变。依据和核对方法见 `literature_check/小电流开关损耗_修改说明.md`。
+- 做法：三种 SiC 的开通能量加上 `E0·max(0, 1 − I/I1)`，I1 是手册曲线的第一个电流点；IGBT 和 Si MOSFET 不变。依据和核对方法见 `literature_check/SiC_Low_Current_Switching_Loss_Changes.md`。
 - 数据：3000 个设计中 1500 个 SiC 点重新仿真；1500 个 IGBT 点参数完全没变，沿用原来的仿真结果。
 - 影响：SiC 效率平均下降 0.05 个百分点，最多下降 2.08（小功率时）。对比图是 `results/figures/10_low_current_loss_effect.png`。
 - 改动前的完整代码、模型和结果保存在作者电脑的 `backup_before_E0/` 和 `results_before_E0/`。GitHub 上这两个文件夹只放了画图和对比脚本需要的几个表格；完整的改动前版本可在 GitHub 历史记录 `89d4c23` 中查看。

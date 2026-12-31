@@ -97,7 +97,7 @@
 - 最便宜的合格设计：800 V SiC 99.17%、400 V SiC 99.04%、400 V IGBT 96.74%、800 V IGBT 96.68%。SiC 高于 IGBT 的结论不变。
 - 800 V SiC 与 400 V SiC 的差距是 0.13 个百分点，小电流损耗加倍时约 0.06，比模型本身的不确定性小，**不能断言 800 V 更好**。
 
-具体改法、验收数值和 report 要点见 `小电流开关损耗_修改说明.md`。
+具体改法、验收数值和 report 要点见 `SiC_Low_Current_Switching_Loss_Changes.md`。
 
 ### 3. Yıldırım 等，2022：750 V，10 kHz，SVPWM，165 kVA 轻轨逆变器
 - 出处：Electronics 11(9), 1438，<https://doi.org/10.3390/electronics11091438>，图 17，**从图上估读**，误差约 ±0.03。

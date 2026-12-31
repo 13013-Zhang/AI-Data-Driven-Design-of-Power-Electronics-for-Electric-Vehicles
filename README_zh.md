@@ -143,7 +143,7 @@ flowchart LR
 | 700 V SiC 中等电流损耗 | 偏高：50–150 A 时，即使换成论文的器件数据，仍比[实测](https://doi.org/10.1109/TTE.2023.3300669)高约 10%–60% |
 | 结温和 THD | **未验证**：没有找到可比的实测 |
 
-这些公开测试用的模块和电机与本项目不同，不少数值是从图上估读的。上面的模型数字都来自更新后的模型，用 Python 版的模型 A 重算；在 56 个工况中，它与 Simulink 的损耗最多差 4.1%。这些对比只支持损耗模型的一部分，不能说明整个模型已经验证。详见[对比说明](EV_Inverter_Sim/literature_check/文献对比说明.md)。
+这些公开测试用的模块和电机与本项目不同，不少数值是从图上估读的。上面的模型数字都来自更新后的模型，用 Python 版的模型 A 重算；在 56 个工况中，它与 Simulink 的损耗最多差 4.1%。这些对比只支持损耗模型的一部分，不能说明整个模型已经验证。详见[对比说明](EV_Inverter_Sim/literature_check/Literature_Comparison_Notes.md)。
 
 ![模型与公开实测对比](EV_Inverter_Sim/literature_check/comparison.png)
 

@@ -1,8 +1,8 @@
 # Simulink model screenshots / Simulink 模型截图
 
-30 screenshots of the 10 models. File names are `model__level`. `00_顶层` is the top level; the others are subsystems. MATLAB Function blocks contain code, so they have no screenshot. To export them again, run `model_pics` in `all_figures`.
+30 screenshots of the 10 models. File names are `model__level`. `00_Top_Level` is the top level; the others are subsystems. MATLAB Function blocks contain code, so they have no screenshot. To export them again, run `model_pics` in `all_figures`.
 
-共 10 个模型、30 张截图，文件名是“模型名__层级”。`00_顶层` 是第一层，其余是子系统。MATLAB Function 模块里是代码，所以没有截图。重新导出：在 `all_figures` 里运行 `model_pics`。
+共 10 个模型、30 张截图，文件名是“模型名__层级”。`00_Top_Level` 是第一层，其余是子系统。MATLAB Function 模块里是代码，所以没有截图。重新导出：在 `all_figures` 里运行 `model_pics`。
 
 | Model / 模型 | Description | 说明 |
 |---|---|---|
