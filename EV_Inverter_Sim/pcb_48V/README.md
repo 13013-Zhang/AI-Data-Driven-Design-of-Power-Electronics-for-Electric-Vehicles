@@ -22,3 +22,9 @@
 - `build_pcb.m`：重新生成模型，会覆盖同名 `.slx`。
 
 工况编号：V1–V4 是 12 V、24 V 空载核对；N1、N2 是 48 V 空载；R1、R2 是 48 V 电阻负载；G1、G4、G6 是 24 V 电机；G2 是 48 V 电机但程序不改；G3、G5、G7 是 48 V 电机且调制度减半；G8 是 48 V 电机带 0.147 Nm。
+
+## 电路来源 / Source of the circuit
+
+模型按这块板的原理图搭建。原理图由作者仿照 bnnbnn 的开源项目[“基于UCC21520的三相逆变器”](https://oshwhub.com/bnnbnn/project_dbbpudvy)（GPL 3.0）绘制，PCB 由作者自己制作。
+
+The model follows the schematic of this board. The author drew the schematic by following the open-source project linked above (by bnnbnn, GPL 3.0) and made the PCB.
