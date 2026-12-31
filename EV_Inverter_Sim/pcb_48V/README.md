@@ -51,6 +51,6 @@
 
 ## 电路来源 / Source of the circuit
 
-模型按这块板的原理图搭建。原理图由作者仿照 bnnbnn 的开源项目[“基于UCC21520的三相逆变器”](https://oshwhub.com/bnnbnn/project_dbbpudvy)（GPL 3.0）绘制，PCB 由作者自己制作。
+模型按这块板的原理图搭建。原理图、PCB 布局和制作均由作者完成，参考了 bnnbnn 的开源项目[“基于UCC21520的三相逆变器”](https://oshwhub.com/bnnbnn/project_dbbpudvy)（GPL 3.0）。
 
-The model follows the schematic of this board. The author drew the schematic by following the open-source project linked above (by bnnbnn, GPL 3.0) and made the PCB.
+The model follows the schematic of this board. The author drew the schematic, laid out the circuit board and built it, with reference to the open-source project linked above (by bnnbnn, GPL 3.0).

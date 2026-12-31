@@ -151,7 +151,7 @@ flowchart LR
 
 ### 首次硬件测试
 
-本项目做了一块小型三相逆变器电路板（硅 MOSFET，目标母线电压 48 V），供以后测量使用。原理图由作者仿照 bnnbnn 的开源项目绘制，PCB 由作者自己制作。该项目是[“基于UCC21520的三相逆变器”](https://oshwhub.com/bnnbnn/project_dbbpudvy)，许可证是 GPL 3.0。空载测试的开关频率为 10 kHz，输出 50 Hz：
+本项目做了一块小型三相逆变器电路板（硅 MOSFET，目标母线电压 48 V），供以后测量使用。原理图、PCB 布局和制作均由作者完成，参考了 bnnbnn 的开源项目。该项目是[“基于UCC21520的三相逆变器”](https://oshwhub.com/bnnbnn/project_dbbpudvy)，许可证是 GPL 3.0。空载测试的开关频率为 10 kHz，输出 50 Hz：
 
 | 母线电压 | 调制比 | 实测线电压（有效值） | 计算值 |
 |---:|---|---|---:|

@@ -151,7 +151,7 @@ The published tests used different modules and motors, and many values were read
 
 ### First hardware tests
 
-A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been made as a platform for later measurements. The author drew the schematic by following the design of the open-source project below, and made the PCB. The project is [Three-phase inverter based on UCC21520 (基于UCC21520的三相逆变器)](https://oshwhub.com/bnnbnn/project_dbbpudvy) by bnnbnn, licensed under GPL 3.0. The no-load tests used 10 kHz switching and 50 Hz output:
+A small three-phase inverter board (silicon MOSFETs, intended for 48 V) has been made as a platform for later measurements. The author drew the schematic, laid out the circuit board and built it, with reference to the open-source project below. The project is [Three-phase inverter based on UCC21520 (基于UCC21520的三相逆变器)](https://oshwhub.com/bnnbnn/project_dbbpudvy) by bnnbnn, licensed under GPL 3.0. The no-load tests used 10 kHz switching and 50 Hz output:
 
 | Bus voltage | Modulation index | Measured line voltage (RMS) | Calculated |
 |---:|---|---|---:|
