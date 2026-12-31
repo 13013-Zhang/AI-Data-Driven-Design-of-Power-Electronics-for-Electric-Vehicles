@@ -2,6 +2,7 @@ function fh = pcb_plot(id)
 %PCB_PLOT  画逆变器输出波形。只读 results 里已经跑完的数据，不启动仿真。
 %   pcb_plot          列出现在可以看的工况
 %   pcb_plot('V4')    画这个工况：线电压、相电压、三相电流、母线电压、S 点电压
+%   pcb_plot('12V_mot_10Hz')  画三种电压对比组里的工况，编号见 results_3V/cases_3V.csv
 %   pcb_plot('sw')    24 V、10% 占空比的开关边沿放大图（详细模型，V/W 相三种状态）
 %   pcb_plot(P)       先用快速模型现跑一次再画，例如 P=pcb_case('Vdc',48,'M',0.4,'Rload',1e6)
 % 图窗右上角的放大镜可以框选放大，光标停在曲线上会显示数值。
@@ -17,8 +18,8 @@ if isstruct(id)
     P=id; fprintf('正在仿真，约半分钟到两分钟...\n'); [~,y]=pcb_run(P); [t,i]=unique(y.t); g=(P.Tstop-P.nMeas/P.f1:1e-6:P.Tstop)'; w=interp1(t,y.v(i,:),g); g=g-g(1);
     f1=P.f1; ttl=sprintf('%.4g V，M = %.3g',P.Vdc,P.M);
 else
-    f=fullfile(d,['wave_' id '.mat']); if ~isfile(f), error('还没有工况 %s 的结果，先运行 pcb_plot 看列表。',id); end
-    S=load(f); g=S.g; w=double(S.w); T=readtable(fullfile(d,'pcb_cases.csv'),'TextType','string'); T=T(T.id==id,:); f1=T.fout; ld=sprintf('%g \\Omega 电阻',T.Rload); if T.Rload==0, ld=sprintf('GM4108H 电机，轴上 %g Nm',T.TL); elseif T.Rload>1e5, ld='空载'; end
+    cf='pcb_cases.csv'; if ~isfile(fullfile(d,['wave_' id '.mat'])), d=fullfile(here,'results_3V'); cf='cases_3V.csv'; end, f=fullfile(d,['wave_' id '.mat']); if ~isfile(f), error('还没有工况 %s 的结果，先运行 pcb_plot 看列表。',id); end
+    S=load(f); g=S.g; w=double(S.w); T=readtable(fullfile(d,cf),'TextType','string'); T=T(T.id==id,:); id=strrep(id,'_','\_'); f1=T.fout; ld=sprintf('%g \\Omega 电阻',T.Rload); if T.Rload==0, ld=sprintf('GM4108H 电机，轴上 %g Nm',T.TL); elseif T.Rload>1e5, ld='空载'; end
     ttl=sprintf('%s：%.4g V，M = %.3g，%s，%g Hz，%s',id,T.Vdc,T.M,T.mod,f1,ld);
 end
 nx=[2 3 1 5 6 4 8 9 7]; n=@(k) w(:,k)-w(:,nx(k)); ms=g*1e3;     % n(k)：第 k 列减去下一相

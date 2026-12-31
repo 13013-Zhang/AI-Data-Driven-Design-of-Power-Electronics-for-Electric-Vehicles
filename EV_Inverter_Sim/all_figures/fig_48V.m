@@ -24,13 +24,13 @@ id=["G1" "G4" "G6" "G2" "G3" "G5" "G7" "G8" "R1" "R2"]; [~,i]=ismember(id,T.id);
 [f,t]=af('fig','24 V 和 48 V 带载工况（仿真，损耗没有实测）',2,2,[1350 820]); a=af('ax',t,'MOS 管损耗：导通和开关','','W'); h=barh(a,[Q.Pcond Q.Psw],'stacked','EdgeColor','none'); h(1).FaceColor=c(1,:); h(2).FaceColor=c(2,:); ya(a,lab); af('leg',a,h,{'导通、体二极管等','开关'}); xlabel(a,'W'); ylabel(a,'');
 a=af('ax',t,'输出线电压和理想值之比','%',''); x=100*Q.Vll1./Q.VllIdeal; barh(a,x,'FaceColor',c(1,:),'EdgeColor','none'); text(a,x+1,1:10,compose('%.0f%%',x),'FontSize',8.5); ya(a,lab); xlim(a,[0 112]);
 a=af('ax',t,'负载相电流峰值','A',''); barh(a,Q.IoPk,'FaceColor',c(1,:),'EdgeColor','none'); text(a,Q.IoPk+.06,1:10,compose('%.2f',Q.IoPk),'FontSize',8.5); ya(a,lab); xlim(a,[0 5]);
-a=af('ax',t,'电机铜损（按每相 5.55 \Omega 计算）','W',''); j=Q.PcuM>0; barh(a,find(j),Q.PcuM(j),'FaceColor',c(1,:),'EdgeColor','none'); text(a,Q.PcuM(j)+.3,find(j),compose('%.1f',Q.PcuM(j)),'FontSize',8.5); ya(a,lab(j)); xlim(a,[0 19]); af('save',f,d,'load_cases_summary');
+a=af('ax',t,'电机铜损（每相 4.7 \Omega，按实测线间 9.4 \Omega）','W',''); j=Q.PcuM>0; barh(a,find(j),Q.PcuM(j),'FaceColor',c(1,:),'EdgeColor','none'); text(a,Q.PcuM(j)+.3,find(j),compose('%.1f',Q.PcuM(j)),'FontSize',8.5); ya(a,lab(j)); xlim(a,[0 22]); af('save',f,d,'load_cases_summary');
 % ---- 电机启动 ----
 load(fullfile(r,'motor_ramp.mat'),'S'); [f,t]=af('fig','GM4108H 按程序启动：转速、电流和铜损（平均值仿真，没有实测）',numel(S),3,[1350 170*numel(S)+70]);
 for k=1:numel(S)
     D=S(k).D; u=''; if k==numel(S), u='时间 (s)'; end
     a=af('ax',t,[S(k).name '：电频率'],u,'Hz'); h=[plot(a,D(:,1),D(:,3),'Color',c(1,:),'LineWidth',.9);plot(a,D(:,1),D(:,2),'--','Color',c(2,:),'LineWidth',1.4)]; if k==1, legend(a,h,{'转子','程序给定'},'Location','southeast','Box','off'); end, ylim(a,[-50 65]);
-    a=af('ax',t,'电流幅值',u,'A'); plot(a,D(:,1),D(:,4),'Color',c(1,:),'LineWidth',.9); ylim(a,[0 1.6]); a=af('ax',t,'电机铜损（0.5 s 平均）',u,'W'); plot(a,D(:,1),movmean(D(:,5),500),'Color',c(1,:),'LineWidth',1.3); ylim(a,[0 20]);
+    a=af('ax',t,'电流幅值',u,'A'); plot(a,D(:,1),D(:,4),'Color',c(1,:),'LineWidth',.9); ylim(a,[0 1.9]); a=af('ax',t,'电机铜损（0.5 s 平均）',u,'W'); plot(a,D(:,1),movmean(D(:,5),500),'Color',c(1,:),'LineWidth',1.3); ylim(a,[0 23]);
 end
 af('save',f,d,'motor_startup');
 % ---- 开关损耗表 ----

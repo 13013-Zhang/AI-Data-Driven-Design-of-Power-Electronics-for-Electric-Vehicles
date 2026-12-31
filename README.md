@@ -195,16 +195,29 @@ Closed-loop speed control also works. The table shows results with a 12 V bus an
 
 Still to do: a motor test on the 24 V bus, a measured load, a 48 V bus, and measurements of efficiency, temperature and THD. The board has no current measurement or over-current protection.
 
-### 48 V board simulation
+### Board simulation at 12, 24 and 48 V
 
-A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/pcb_48V). It was run for 16 cases: no load, a resistive load and a GM4108H motor, with a 12, 24 or 48 V bus.
+A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/pcb_48V). The same set of cases was run at all three bus voltages, without a load, with resistors and with a GM4108H motor (29 cases). Another 16 cases cover further 24 and 48 V settings.
 
-- Without a load at 12 and 24 V, the simulated line voltages are within 0.4% of the measured ones.
+| Simulated result (motor cases: present program, no mechanical load) | 12 V | 24 V | 48 V |
+|---|---:|---:|---:|
+| No-load line voltage, modulation index 1.0 | 7.09 V | 14.18 V | 29.43 V |
+| Motor at 20 Hz: peak current | 0.09 A | 0.58 A | 1.35 A |
+| Motor at 20 Hz: winding loss | 0.06 W | 2.3 W | 12.9 W |
+| Motor at 30 Hz: peak current | not run | 0.71 A | 1.74 A |
+| Motor at 30 Hz: winding loss | not run | 3.6 W | 21.5 W |
+
+- Without a load, five of six simulated line voltages are within 0.4% of the measured ones. The sixth, the 24 V motor setting at 30 Hz, differs by 2.1%, and the cause is not known. The no-load model was not fitted to these measurements.
 - The switching edges at 24 V do not fully match the measured edges.
-- **The 48 V, motor and load results are simulation only.** They do not validate efficiency, temperature or THD.
-- The motor cases use 11.1 Ω between two motor wires. The measured value is 9.4 Ω, so these cases will be updated. The current should then be about 15–20% higher.
+- The motor model uses the measured 9.4 Ω between two wires. Its flux and friction were fitted to the 12 V closed-loop measurements, so the 12 V motor results are not an independent check.
+- **The 24 V motor, 48 V and load results are simulation only.** They do not validate efficiency, temperature or THD.
+- The control program must be changed before a motor is connected at 48 V. With the present settings the winding loss would be about 22 W at 30 Hz.
 
-![Measured and simulated no-load line voltages](EV_Inverter_Sim/all_figures/48V/noload_measured_vs_simulated.png)
+![Measured and simulated no-load line voltages](EV_Inverter_Sim/all_figures/3V/noload_measured_vs_simulated.png)
+
+![Simulated results at three bus voltages](EV_Inverter_Sim/all_figures/3V/three_voltages_summary.png)
+
+<sub>In the second figure, blue is 12 V, orange is 24 V and green is 48 V. Labels are in Chinese. All waveforms are in [`all_figures/3V`](EV_Inverter_Sim/all_figures/3V), and screenshots of all 10 Simulink models are in [`model_screenshots`](EV_Inverter_Sim/all_figures/model_screenshots).</sub>
 
 <sub>Blue: measured on the board. Orange: simulated. Right: difference in percent.</sub>
 
@@ -304,7 +317,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── feedback_experiment/    Extra experiment: retraining with failed designs
     ├── sixstep_dc_check/       How the six-step controller fault was found
     ├── report_figures/         MATLAB program and output for the report figures (12 of 13)
-    ├── pcb_48V/                Circuit-level simulation of the 48 V board
+    ├── pcb_48V/                Circuit-level simulation of the board (12, 24, 48 V)
     ├── all_figures/            Waveform and result figures with their MATLAB programs
     ├── pipeline/               Scripts that rerun the whole workflow
     ├── results/                Data, trained models and figures
@@ -335,6 +348,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Simulate the 48 V board as a low-voltage comparison
 - [x] Test the board without a load, and turn a motor in open loop
 - [x] Finish the rerun with the corrected six-step controller
+- [x] Rerun the board simulation with the measured motor resistance at 12, 24 and 48 V
 - [x] Test closed-loop speed control and angle hold on the board (12 V, no load)
 - [x] Upload the corrected results
 - [ ] Hardware validation at low voltage (24 V motor, load and 48 V tests still to do)

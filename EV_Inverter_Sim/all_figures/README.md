@@ -5,7 +5,9 @@
 > | 命令 | 能否直接用 |
 > |---|---|
 > | `fig_results`、`fig_48V`、`wave_cases`、`wave_design` | 可以直接用（`wave_design` 会启动仿真） |
-> | `fig_hv_wave`、`make_all` | 先运行 `hv_wave_run`（18 个工况，约 7 分钟） |
+> | `fig_3V` | 需要 `pcb_48V/results_3V` 里的 `.mat` 波形，GitHub 版没有，运行时会跳过；图已在 `3V/` |
+| `model_pics` | 可以直接用，重新导出 Simulink 模型截图 |
+| `fig_hv_wave`、`make_all` | 先运行 `hv_wave_run`（18 个工况，约 7 分钟） |
 > | `wave_fig`、`wave_compare` | 先运行 `wave_run("main_086")` 生成要看的工况，编号可以换；或运行 `wave_run` 生成全部 165 个（较慢，约需 300 MB 空间） |
 >
 > **English:** Figures and programs only. The raw waveform data are not included. Run `hv_wave_run` before `fig_hv_wave` or `make_all`, and `wave_run` with the case number before `wave_fig` or `wave_compare`. All waveforms are simulated.
@@ -86,3 +88,5 @@ hv_wave_run              % 重跑高压仿真；已有数据的工况会跳过
 - 六步方波的波形是控制修正后重新仿真的（2026 年 12 月 31 日）。原来电流里最大约 60 A 的直流偏置是角度环不稳定造成的，现在已经消除到基波幅值的 2% 以内。
 - `48V/switching_edges_measured_vs_simulated.png`：实测点是从示波器截图上读的，中间用虚线连接，不是完整的采样波形。
 - `48V/switching_loss_table.png`：小电流时关断损耗略小于 0，是两个模型相减的数值误差。
+
+自制板在 12 V、24 V、48 V 下的对比图在 `3V/`，画图程序是 `fig_3V.m`。10 个 Simulink 模型的 30 张截图在 [`model_screenshots/`](model_screenshots)。

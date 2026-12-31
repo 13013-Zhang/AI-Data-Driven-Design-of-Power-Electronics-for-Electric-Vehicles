@@ -2,7 +2,7 @@ function P = pcb_case(varargin)
 %PCB_CASE  自制 48 V 三相逆变板的参数。用法 P = pcb_case('Vdc',48,'M',0.9,'mod','SVPWM','Rload',4.7)
 % 出处标记：[原理图] 嘉立创工程；[手册] 器件手册表格；[图] 手册曲线读数；[实物] 用户说明；[假设] 没有数据
 P = struct('Vdc',48,'M',0.9,'mod','SVPWM','Rload',4.7,'Tj',25,'DCR',0.5,'ESR',0.25,'td',1e-6,'fsw',10e3,'f1',50, ...
-    'dfix',[0.1 0 0],'en',[1 1 1],'nSettle',0.25,'nMeas',1,'Tstop',[],'kR',1,'Itest',4,'motor',0,'kdt',0.8,'TL',0,'Rm',11.1/2,'Lm',2e-3,'lam',0.0182,'Ts',1e-7);
+    'dfix',[0.1 0 0],'en',[1 1 1],'nSettle',0.25,'nMeas',1,'Tstop',[],'kR',1,'Itest',4,'motor',0,'kdt',0.8,'TL',0,'Rm',9.4/2,'Lm',2e-3,'lam',0.0182,'I0',0.07,'Ts',1e-7);
 for k=1:2:numel(varargin)
     if ~isfield(P,varargin{k}), error('没有参数 %s',varargin{k}); end
     P.(varargin{k})=varargin{k+1};
@@ -43,9 +43,10 @@ P.vab0=[P.vo0(1)-P.vo0(2); P.vo0(3)-P.vo0(2); P.vo0(1)-P.vo0(3)];        % C10 U
 if P.modid==3, m=P.dfix(:)*P.Vdc; P.vab0=[m(1)-m(2); m(3)-m(2); m(1)-m(3)]; end
 P.isrc0=1.5*real(Vo*conj(I))/P.Vdc;
 % ---- GM4108H 电机（motor=1）：TL 为轴上负载转矩 Nm ----
-% 11 对极 [手册]；11.1 ohm 按两根线之间的电阻处理，每相一半 [假设，设 Rm=11.1 可看另一种理解]
-% 磁链 0.0182 Vs 由空载 20 V、约 540 rpm 推算 [估算]；电感 2 mH [假设]；摩擦转矩由空载电流 0.07 A 推算
-P.pm=11; P.T0=1.5*P.pm*P.lam*0.07; P.th0=0; P.idq0=[0 0]; P.Tmax=0;
+% 11 对极 [手册]；两根线之间 9.4 ohm，三组相同 [用户实测 2026-12-30]，每相一半；手册写 11.1 ohm，旧结果用的是 11.1/2，存在 results_Rm_11p1
+% 磁链 0.0182 Vs 由空载 20 V、约 540 rpm 推算 [估算]；电感 2 mH [假设]；摩擦转矩由空载电流 I0 = 0.07 A 推算
+% 用 12 V 速度闭环的实测 M（30/60/90 rpm：0.12/0.195/0.265）反推，磁链约 0.0121、I0 约 0.037 A；用这组值时 12 V、10 Hz 开环能转，和实物一致。见 pcb_study3
+P.pm=11; P.T0=1.5*P.pm*P.lam*P.I0; P.th0=0; P.idq0=[0 0]; P.Tmax=0;
 if P.motor
     A=A-P.kdt*4/pi*P.td*P.fsw*P.Vdc;      % 死区造成的电压损失；kdt 由仿真核对
     Zs=P.DCR+1j*w*P.L; Yc=3j*w*P.Cd; Vth=A/(1+Zs*Yc); Z=P.Rm+1j*w*P.Lm+Zs/(1+Zs*Yc); th=linspace(-pi,pi,20001); Im=(Vth-1j*w*P.lam*exp(1j*th))/Z; q=Im.*exp(-1j*th); Te=1.5*P.pm*P.lam*imag(q);
