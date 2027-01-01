@@ -49,6 +49,16 @@
 
 **English:** `results_scope` compares oscilloscope measurements with the simulation at 12 V without a load.
 
+## 带负载电流 THD：测试前的仿真（2027-01-01）
+
+三只 4.7 Ω 电阻接成星形，或电机每相串一只 4.7 Ω，在 12 V 和 24 V 下算出测试时应看到的电流和 THD。**这些是仿真值，还没有实测。**
+
+- `pcb_load_plan.m`：仿真 16 个带负载工况，结果在 [`results_load`](results_load)。已算完的工况会跳过。
+- `load_scope.m`：读示波器 CSV（放在仓库最外层的 `Oscilloscope_Data/Load` 文件夹，也可以写完整路径），算出电流和 THD 并画图。要等实测以后才能用。
+- `load_thd.m`：计算 THD 的规则，仿真和实测用同一个。
+
+> **English:** Simulation of 16 load cases at 12 V and 24 V, prepared for a planned current THD test with 4.7 Ω resistors. Nothing has been measured with a load yet. `load_scope.m` will process the oscilloscope files after the test.
+
 ## 电路来源 / Source of the circuit
 
 模型按这块板的原理图搭建。原理图、PCB 布局和制作均由作者完成，参考了 bnnbnn 的开源项目[“基于UCC21520的三相逆变器”](https://oshwhub.com/bnnbnn/project_dbbpudvy)（GPL 3.0）。

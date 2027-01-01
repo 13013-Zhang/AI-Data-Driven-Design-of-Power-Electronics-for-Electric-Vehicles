@@ -101,6 +101,22 @@ As an extra experiment, the 62 failed designs were added to the training data an
 
 For GPR, a larger margin works almost as well as retraining. For ANN, retraining passed many more designs. Only four random starts were used. See the [experiment folder](EV_Inverter_Sim/feedback_experiment/).
 
+**What if the margin is larger still?** This follow-up was done on 1 January 2027, after the project report, and is not part of it. The random starts and sampling are the same, and only the THD margin changes:
+
+| THD margin | GPR | ANN | Retrained ANN |
+|---|---:|---:|---:|
+| 3% | 73 of 80 | 30 of 80 | 71 of 80 |
+| 6% | 79 of 80 | 47 of 80 | 79 of 80 |
+| 9% | **80 of 80** | 59 of 80 | **80 of 80** |
+| 12% | 80 of 80 | 78 of 80 | not tested |
+| 15% | not tested | **80 of 80** | not tested |
+
+- With GPR, a 9% margin was enough for every sampled design to pass. The original ANN needed 15%.
+- **Cost (GPR, 9% compared with 3%):** the best Si IGBT efficiency fell by about 0.15 to 0.17 percentage points, and SiC hardly changed. The lowest loss below $1,200 rose from 0.83% to 0.91% on average.
+- **Limits:** the 9% and 15% values were picked after seeing the results and were not checked with new random starts. Passing 80 sampled designs does not guarantee that every design will pass, so selected designs still need a final simulation.
+
+Data: [margin experiment](EV_Inverter_Sim/margin_experiment/).
+
 ### AI search compared with direct simulation
 
 Each method was run from four random starts. The score combines efficiency, volume and cost, uses simulated results only, and is better when higher.
@@ -229,6 +245,7 @@ A circuit-level Simulink model of this board is in [`pcb_48V`](EV_Inverter_Sim/p
 - The switching edges at 24 V do not fully match the measured edges.
 - The motor model uses the measured 9.4 Ω between two wires. Its flux and friction were fitted to the 12 V closed-loop measurements, so the 12 V motor results are not an independent check.
 - **The 24 V motor, 48 V and load results are simulation only.** They do not validate efficiency, temperature or THD.
+- Another 16 cases with a load at 12 V and 24 V were simulated to prepare for a current THD test. With three 4.7 Ω resistors and a modulation index of 1.0, the expected current THD is about 0.9% (up to 30 kHz). **Nothing has been measured with a load yet**; see [`results_load`](EV_Inverter_Sim/pcb_48V/results_load).
 - The control program must be changed before a motor is connected at 48 V. With the present settings the winding loss would be about 22 W at 30 Hz.
 
 ![Measured and simulated no-load line voltages](EV_Inverter_Sim/all_figures/en/3V/noload_measured_vs_simulated.png)
@@ -322,6 +339,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 .
 ├── README.md, README_zh.md     Project introduction
 ├── LICENSE
+├── docs/                       Project review and file guide (Chinese)
 └── EV_Inverter_Sim/
     ├── models/                 Six ready-to-open Simulink models
     ├── config/                 Device, motor, cost and operating data
@@ -333,6 +351,7 @@ Six-step modulation is simulated but excluded from the optimisation because it c
     ├── sens/                   Sensitivity study
     ├── literature_check/       Comparison with published measurements
     ├── feedback_experiment/    Extra experiment: retraining with failed designs
+    ├── margin_experiment/      Follow-up experiment: larger THD safety margin
     ├── sixstep_dc_check/       How the six-step controller fault was found
     ├── report_figures/         MATLAB program and output for the report figures (12 of 13)
     ├── pcb_48V/                Circuit-level simulation of the board (12, 24, 48 V)
@@ -370,6 +389,8 @@ Six-step modulation is simulated but excluded from the optimisation because it c
 - [x] Test closed-loop speed control and angle hold on the board (12 V, no load)
 - [x] Upload the corrected results
 - [x] Compare the no-load output voltage and its spectrum with the board simulation (12 V)
+- [x] Test larger THD safety margins (simulation)
+- [x] Simulate the values expected in the loaded current THD test
 - [ ] Hardware validation at low voltage (24 V motor, load and 48 V tests still to do)
 
 ## Use of AI
